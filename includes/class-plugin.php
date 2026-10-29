@@ -112,14 +112,6 @@ class MaxSafe_Plugin {
 		$css_ver  = MAXSAFE_VERSION . '.' . ( file_exists( $css_file ) ? filemtime( $css_file ) : '1' );
 		$js_ver   = MAXSAFE_VERSION . '.' . ( file_exists( $js_file ) ? filemtime( $js_file ) : '1' );
 
-		// Google Fonts: Inter and JetBrains Mono
-		wp_enqueue_style(
-			'maxsafe-google-fonts',
-			'https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
-			array(),
-			MAXSAFE_VERSION
-		);
-
 		// DataTables Core & Responsive CSS
 		wp_enqueue_style(
 			'maxsafe-datatables-css',

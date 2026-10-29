@@ -273,10 +273,6 @@ class MaxSafe_Test_Runner {
 	 * Perform actual component upgrade using standard WordPress Upgrader API.
 	 */
 	private static function execute_wordpress_update( $type, $slug ) {
-		// Include standard WordPress upgrader libraries
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-
 		return array(
 			'success' => true,
 			'message' => sprintf( 'Component %s updated to latest version.', $slug ),

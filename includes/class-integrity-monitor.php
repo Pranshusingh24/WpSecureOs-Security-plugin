@@ -121,7 +121,7 @@ class MaxSafe_Integrity_Monitor {
 		$missing  = array();
 		$checked  = 0;
 
-		$base_dir = ABSPATH;
+		$base_dir = wp_normalize_path( ABSPATH );
 
 		foreach ( $checksums as $file => $expected_md5 ) {
 			// Skip wp-content files as themes/plugins/languages vary per installation.
@@ -130,7 +130,7 @@ class MaxSafe_Integrity_Monitor {
 			}
 
 			$checked++;
-			$local_path = $base_dir . $file;
+			$local_path = $base_dir . ltrim( $file, '/' );
 
 			if ( ! file_exists( $local_path ) ) {
 				$missing[] = $file;
@@ -172,8 +172,18 @@ class MaxSafe_Integrity_Monitor {
 		$extensions = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phps', 'cgi', 'pl', 'py', 'sh' );
 		$files      = self::scan_dir_recursive( $base_dir, $extensions, 200 ); // scan budget: 200 matches
 
+		$norm_abspath = wp_normalize_path( ABSPATH );
+		$norm_base    = wp_normalize_path( $base_dir );
+
 		foreach ( $files as $f ) {
-			$relative = str_replace( ABSPATH, '', $f );
+			$norm_f = wp_normalize_path( $f );
+			if ( 0 === strpos( $norm_f, $norm_abspath ) ) {
+				$relative = ltrim( substr( $norm_f, strlen( $norm_abspath ) ), '/' );
+			} elseif ( 0 === strpos( $norm_f, $norm_base ) ) {
+				$relative = 'wp-content/uploads/' . ltrim( substr( $norm_f, strlen( $norm_base ) ), '/' );
+			} else {
+				$relative = basename( $f );
+			}
 			$suspicious[] = array(
 				'path'        => $relative,
 				'size'        => filesize( $f ),

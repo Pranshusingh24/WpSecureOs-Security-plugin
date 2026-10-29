@@ -162,7 +162,7 @@ class MaxSafe_Activator {
 					'visual_diff_threshold'       => 0.05,
 					'critical_urls'               => array(
 						home_url( '/' ),
-						home_url( '/wp-login.php' ),
+						wp_login_url(),
 					),
 					'rate_limit_login_attempts'   => 5,
 					'rate_limit_lockout_minutes'  => 15,

@@ -1,5 +1,5 @@
 === MaxSafe ===
-Contributors: pranshusingh
+Contributors: pranshusingh73baghel
 Tags: security, safe updates, staging, backup, vulnerability scanner
 Requires at least: 6.2
 Tested up to: 7.1
