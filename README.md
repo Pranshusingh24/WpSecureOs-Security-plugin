@@ -9,8 +9,8 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.1.0-624cff.svg?style=flat-square" alt="Version 1.1.0" />
-  <img src="https://img.shields.io/badge/WordPress-6.2%20--%206.7-0ea5e9.svg?style=flat-square" alt="WordPress 6.2 - 6.7" />
+  <img src="https://img.shields.io/badge/Version-1.2.1-624cff.svg?style=flat-square" alt="Version 1.2.1" />
+  <img src="https://img.shields.io/badge/WordPress-6.2%20--%207.1-0ea5e9.svg?style=flat-square" alt="WordPress 6.2 - 7.1" />
   <img src="https://img.shields.io/badge/PHP-7.4%20|%208.0%20|%208.1%20|%208.2%20|%208.3%20|%208.4-10b981.svg?style=flat-square" alt="PHP 7.4+" />
   <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-purple.svg?style=flat-square" alt="License GPL-2.0-or-later" />
   <img src="https://img.shields.io/badge/Security-Continuous%20Validation-emerald.svg?style=flat-square" alt="Continuous Validation" />
@@ -24,7 +24,7 @@
 
 Traditional updates rely on blind trust, often breaking production sites, failing silently, or introducing unreviewed vulnerabilities. MaxSafe establishes an explainable, evidence-backed workflow:
 
-$$\text{Assess} \longrightarrow \text{Back up} \longrightarrow \text{Stage} \longrightarrow \text{Test} \longrightarrow \text{Approve} \longrightarrow \text{Deploy} \longrightarrow \text{Verify} \longrightarrow \text{Recover}$$
+$$\text{Assess} \longrightarrow \text{Back up} \longrightarrow \text{Preflight} \longrightarrow \text{Smoke Test} \longrightarrow \text{Approve} \longrightarrow \text{Deploy} \longrightarrow \text{Verify} \longrightarrow \text{Recover}$$
 
 ---
 
@@ -41,8 +41,8 @@ $$\text{Assess} \longrightarrow \text{Back up} \longrightarrow \text{Stage} \lon
 | **1** | [Overview Dashboard](assets/images/screenshot-1.png) | Unified telemetry displaying real-time security posture, core checksum verification status, pending updates risk signals, and runtime health. |
 | **2** | [License & Subscription Telemetry](assets/images/screenshot-2.png) | Cryptographic license activation, site quota management, and plan tiers (Free, Pro, Agency, Business). |
 | **3** | [Security & File Integrity](assets/images/screenshot-3.png) | Official WordPress core checksums validation against api.wordpress.org signatures and uploads directory executable script detection. |
-| **4** | [Platform Settings & Integrations](assets/images/screenshot-4.png) | Threat intelligence feed configuration, staging visual regression tolerance thresholds, and fleet central control plane pairing. |
-| **5** | [Staging Sandbox & Automated Smoke Tests](assets/images/screenshot-5.png) | Isolated test environment posture (email suppression, indexing prevention, mock checkout) and automated REST API and WooCommerce checkout tests. |
+| **4** | [Platform Settings & Integrations](assets/images/screenshot-4.png) | Threat intelligence feed configuration, critical test URL benchmarks, and fleet central control plane pairing. |
+| **5** | [Pre-Update Health & Smoke Tests](assets/images/screenshot-5.png) | Environmental preflight benchmarks (disk space, PHP memory, latest backup) and automated technical smoke tests (REST API, PHP error log, login endpoint, latency). |
 | **6** | [Explainable Update Risk Assessment](assets/images/screenshot-6.png) | Multi-factor risk engine showing Security Urgency, Deployment Confidence, granular risk factors, and guided safe deployment workflows. |
 
 ---
@@ -58,16 +58,21 @@ $$\text{Assess} \longrightarrow \text{Back up} \longrightarrow \text{Stage} \lon
 - **Uploads Execution Guard:** Passive inspection for executable scripts (`.php`, `.phtml`, `.cgi`) inside public upload directories without automated destructive deletions.
 - **Hardening Checks:** Theme/Plugin editor status, HTTPS enforcement, and debug display leak diagnostics.
 
-### 3. Staging Sandbox & Automated Smoke Tests
-- Sandbox isolation: automated interception of `wp_mail`, injection of `X-Robots-Tag: noindex`, and forced sandboxing of payment gateways.
-- Visual regression checks comparing baseline DOM snapshots with configurable difference thresholds.
-- Technical smoke tests verifying core REST API endpoints (`/wp-json/wp/v2/`), scanning error logs for unhandled fatal errors, and executing mock checkout transactions.
+### 3. Pre-Update Health & Smoke Test Pipeline
+- Environmental preflight validation ensuring adequate disk space (>= 50MB) and PHP execution runtime limits.
+- Technical smoke tests verifying core REST API endpoints (`/wp-json/wp/v2/`), administrative login reachability, and database query latency.
+- Automated PHP runtime error log inspection detecting unhandled fatal errors or syntax exceptions before applying updates.
 
-### 4. Verified Backups & Point-in-Time Recovery
+### 4. Native WordPress Upgrader Integration
+- Safely drives official WordPress core upgraders (`Plugin_Upgrader`, `Theme_Upgrader`, `Core_Upgrader`) with automatic skin error capture and live status verification.
+- Enforces an administrator approval safety gate before changes touch the live filesystem.
+- Post-deployment automated smoke verification to confirm site availability immediately following updates.
+
+### 5. Verified Backups & Point-in-Time Recovery
 - Dual validation: tests zip archive readability and verifies SHA-256 integrity checksums prior to approving an update.
 - Actionable disaster recovery runbooks documenting exact restore steps in the event of hardware or host failures.
 
-### 5. Dual Authorization & Cryptographic Invariants
+### 6. Dual Authorization & Cryptographic Invariants
 - Dual security gate: all administrative tasks require explicit WordPress capabilities (7 custom roles) and CSRF nonce verification.
 - Tamper-evident licensing using Ed25519 & HMAC-SHA256 signatures with a 7-day offline grace period.
 - **Security Invariant:** Emergency recovery runbooks and file integrity scans remain permanently active even if a license expires.
@@ -84,6 +89,7 @@ maxsafe/
 │   ├── css/
 │   ├── js/
 │   ├── vendor/
+│   │   └── datatables/         # DataTables v2.2.2 & Responsive v3.0.4
 │   └── images/
 │       ├── banner-772x250.png   # WP.org directory standard banner
 │       ├── banner-1544x500.png  # WP.org directory retina banner
@@ -95,7 +101,7 @@ maxsafe/
 │       ├── screenshot-2.png     # Screenshot 2: License Telemetry
 │       ├── screenshot-3.png     # Screenshot 3: Security & Checksums
 │       ├── screenshot-4.png     # Screenshot 4: Platform Settings
-│       ├── screenshot-5.png     # Screenshot 5: Staging Smoke Tests
+│       ├── screenshot-5.png     # Screenshot 5: Health & Smoke Tests
 │       └── screenshot-6.png     # Screenshot 6: Risk Assessment
 ├── includes/                   # Core PHP architecture & classes
 ├── languages/                  # Translation POT/PO/MO files
@@ -111,8 +117,8 @@ maxsafe/
 ## Submitting to WordPress.org
 
 1. **Upload Form:** Navigate to [WordPress.org Plugin Submission](https://wordpress.org/plugins/developers/add/).
-2. **Zip Package:** Upload the generated `maxsafe.zip` (created via `build.ps1` or `build.php`).
-3. **SVN Repository Setup:** Once approved, commit the `wporg-assets/` directory to the root `/assets/` folder of your WordPress.org SVN repository, and the plugin code to `/trunk/` and `/tags/1.1.0/`.
+2. **Zip Package:** Upload the generated `maxsafe.zip` (created via `build.php` or `build.ps1`).
+3. **SVN Repository Setup:** Once approved, commit the `wporg-assets/` directory to the root `/assets/` folder of your WordPress.org SVN repository, and the plugin code to `/trunk/` and `/tags/1.2.0/`.
 
 ---
 

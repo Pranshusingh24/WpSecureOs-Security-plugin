@@ -101,8 +101,8 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 			<?php esc_html_e( 'Backups & Recovery', 'maxsafe' ); ?>
 		</a>
 		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-staging' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'staging-tests' === $current_tab ) ? 'active' : ''; ?>">
-			<span class="dashicons dashicons-visibility"></span>
-			<?php esc_html_e( 'Staging & Visual Tests', 'maxsafe' ); ?>
+			<span class="dashicons dashicons-heart"></span>
+			<?php esc_html_e( 'Health & Smoke Tests', 'maxsafe' ); ?>
 		</a>
 		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-logs' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'activity-log' === $current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-list-view"></span>
@@ -180,11 +180,11 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 				</div>
 				<div class="maxsafe-step-item wpsecureos-step-item" id="step-3">
 					<div class="maxsafe-step-circle wpsecureos-step-circle">3</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Staging Clone', 'maxsafe' ); ?></div>
+					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Smoke Tests', 'maxsafe' ); ?></div>
 				</div>
 				<div class="maxsafe-step-item wpsecureos-step-item" id="step-4">
 					<div class="maxsafe-step-circle wpsecureos-step-circle">4</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Smoke & Visual Tests', 'maxsafe' ); ?></div>
+					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Health Audit', 'maxsafe' ); ?></div>
 				</div>
 				<div class="maxsafe-step-item wpsecureos-step-item" id="step-5">
 					<div class="maxsafe-step-circle wpsecureos-step-circle">5</div>
@@ -195,7 +195,7 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 			<!-- Pipeline Results Box -->
 			<div id="pipeline-results-box" style="display:none; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px; margin-top:20px;">
 				<h4 style="margin:0 0 10px 0; font-size:13px; text-transform:uppercase; letter-spacing:0.05em; color:#0f172a;">
-					<?php esc_html_e( 'Staging Validation Report', 'maxsafe' ); ?>
+					<?php esc_html_e( 'Pre-Update Health & Smoke Test Report', 'maxsafe' ); ?>
 				</h4>
 				<p id="pipeline-summary-text" style="font-size:13px; color:#334155; margin-bottom:12px;"></p>
 				<table class="maxsafe-table wpsecureos-table" style="background:#fff; border-radius:6px; border:1px solid #e2e8f0;">
@@ -208,8 +208,8 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 						<td id="pipe-smoke-php" class="mono-tag">CLEAN</td>
 					</tr>
 					<tr>
-						<td><strong><?php esc_html_e( 'WooCommerce Sandbox Flow', 'maxsafe' ); ?></strong></td>
-						<td id="pipe-smoke-wc" class="mono-tag">PASSED (Mock Gateway)</td>
+						<td><strong><?php esc_html_e( 'Site HTTP Availability', 'maxsafe' ); ?></strong></td>
+						<td id="pipe-smoke-wc" class="mono-tag">AVAILABLE (200 OK)</td>
 					</tr>
 				</table>
 			</div>

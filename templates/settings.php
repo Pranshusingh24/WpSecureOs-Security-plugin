@@ -90,18 +90,10 @@ $maxsafe_critical_urls_text = ! empty( $maxsafe_settings['critical_urls'] ) ? im
 				<input type="password" name="maxsafe_settings[vulnerability_feed_api_key]" value="<?php echo esc_attr( $maxsafe_settings['vulnerability_feed_api_key'] ?? '' ); ?>" style="width:100%; max-width:400px;" placeholder="<?php esc_attr_e( 'Leave blank to use curated local intelligence', 'maxsafe' ); ?>" />
 			</div>
 
-			<!-- Section: Staging & Visual Regression -->
+			<!-- Section: Pre-Update Health & Smoke Testing -->
 			<h4 style="margin:24px 0 12px 0; font-size:14px; color:#0f172a; border-bottom:1px solid #f1f5f9; padding-bottom:6px;">
-				<?php esc_html_e( '2. Staging & Visual Regression Thresholds', 'maxsafe' ); ?>
+				<?php esc_html_e( '2. Pre-Update Health & Smoke Test Benchmarks', 'maxsafe' ); ?>
 			</h4>
-
-			<div style="margin-bottom:16px;">
-				<label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px;">
-					<?php esc_html_e( 'Visual Difference Tolerance Threshold (Ratio: 0.01 to 0.20)', 'maxsafe' ); ?>
-				</label>
-				<input type="number" step="0.01" min="0.001" max="0.50" name="maxsafe_settings[visual_diff_threshold]" value="<?php echo esc_attr( $maxsafe_settings['visual_diff_threshold'] ?? 0.05 ); ?>" style="width:120px;" />
-				<span style="font-size:12px; color:#64748b; margin-left:8px;"><?php esc_html_e( 'Default 0.05 (5% change triggers human review gate)', 'maxsafe' ); ?></span>
-			</div>
 
 			<div style="margin-bottom:20px;">
 				<label style="display:block; font-weight:600; font-size:13px; margin-bottom:4px;">
@@ -109,7 +101,7 @@ $maxsafe_critical_urls_text = ! empty( $maxsafe_settings['critical_urls'] ) ? im
 				</label>
 				<textarea name="maxsafe_settings[critical_urls]" rows="4" style="width:100%; max-width:550px; font-family:var(--safe-font-mono); font-size:12px;"><?php echo esc_textarea( $maxsafe_critical_urls_text ); ?></textarea>
 				<p style="font-size:12px; color:#64748b; margin:4px 0 0 0;">
-					<?php esc_html_e( 'Important storefront URLs to benchmark for visual regressions, HTTP 200 checks, and PHP errors.', 'maxsafe' ); ?>
+					<?php esc_html_e( 'Important entrypoints and storefront URLs to benchmark for HTTP 200 availability and error-free responses before and after updates.', 'maxsafe' ); ?>
 				</p>
 			</div>
 

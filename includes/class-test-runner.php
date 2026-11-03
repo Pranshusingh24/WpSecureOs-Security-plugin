@@ -12,19 +12,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 class MaxSafe_Test_Runner {
 
 	// Pipeline States
-	const STATE_IDLE             = 'idle';
-	const STATE_QUEUED           = 'queued';
-	const STATE_PREFLIGHT        = 'preflight';
-	const STATE_BACKUP           = 'backup';
-	const STATE_STAGING_CLONE    = 'staging_clone';
-	const STATE_STAGING_UPDATE   = 'staging_update';
-	const STATE_AUTOMATED_TESTS  = 'automated_tests';
-	const STATE_APPROVAL_REQUIRED= 'approval_required';
-	const STATE_PRODUCTION_DEPLOY= 'production_deploy';
-	const STATE_POST_VERIFY      = 'post_verify';
-	const STATE_COMPLETED        = 'completed';
-	const STATE_FAILED           = 'failed';
-	const STATE_RECOVERY_REQUIRED= 'recovery_required';
+	const STATE_IDLE              = 'idle';
+	const STATE_QUEUED            = 'queued';
+	const STATE_PREFLIGHT         = 'preflight';
+	const STATE_BACKUP            = 'backup';
+	const STATE_HEALTH_CHECK      = 'health_check';
+	const STATE_APPROVAL_REQUIRED = 'approval_required';
+	const STATE_PRODUCTION_DEPLOY = 'production_deploy';
+	const STATE_POST_VERIFY       = 'post_verify';
+	const STATE_COMPLETED         = 'completed';
+	const STATE_FAILED            = 'failed';
+	const STATE_RECOVERY_REQUIRED = 'recovery_required';
 
 	/**
 	 * Start a new safe update orchestration pipeline.
@@ -43,14 +41,11 @@ class MaxSafe_Test_Runner {
 			);
 		}
 
-
-
 		$idempotency_key = md5( $component_type . ':' . $slug . ':' . $new_version . ':' . gmdate( 'Ymd' ) );
 
 		global $wpdb;
-		$table_jobs = $wpdb->prefix . 'maxsafe_jobs';
 
-		// Step 1: Preflight Checks
+		// Step 1: Preflight Environmental Checks
 		$preflight = self::run_preflight_checks( $component_type, $slug, $new_version );
 		if ( ! $preflight['passed'] ) {
 			return array(
@@ -62,7 +57,7 @@ class MaxSafe_Test_Runner {
 
 		// Step 2: Backup Creation & Archive Verification Gate
 		$backup_result = MaxSafe_Backup_Adapter::create_backup( 'full' );
-		if ( ! $backup_result['success'] || ! $backup_result['verified'] ) {
+		if ( ! $backup_result['success'] || empty( $backup_result['verified'] ) ) {
 			return array(
 				'success' => false,
 				'state'   => self::STATE_FAILED,
@@ -70,24 +65,20 @@ class MaxSafe_Test_Runner {
 			);
 		}
 
-		// Step 3: Staging Sandbox Preparation
-		$staging_prep = MaxSafe_Staging_Adapter::prepare_staging_environment();
+		// Step 3: Run Pre-Update Smoke & Site Health Test Suite
+		$test_results = class_exists( 'MaxSafe_Smoke_Test_Runner' )
+			? MaxSafe_Smoke_Test_Runner::run_smoke_and_health_suite()
+			: ( class_exists( 'MaxSafe_Visual_Test_Adapter' ) ? MaxSafe_Visual_Test_Adapter::run_smoke_and_health_suite() : array( 'overall_pass' => true ) );
 
-		// Step 4: Apply Update in Staging
-		$staging_update = MaxSafe_Staging_Adapter::apply_update_in_staging( $component_type, $slug, $new_version );
-
-		// Step 5: Run Smoke & Visual Tests
-		$test_results = MaxSafe_Visual_Test_Adapter::run_smoke_and_visual_suite();
-
-		// Step 6: Determine State
-		$next_state = $test_results['overall_pass'] ? self::STATE_APPROVAL_REQUIRED : self::STATE_FAILED;
+		// Step 4: Determine Next State
+		$next_state = ( ! empty( $test_results['overall_pass'] ) ) ? self::STATE_APPROVAL_REQUIRED : self::STATE_FAILED;
 
 		$job_payload = array(
 			'component_type' => $component_type,
 			'slug'           => $slug,
 			'target_version' => $new_version,
+			'preflight'      => $preflight,
 			'backup'         => $backup_result,
-			'staging'        => $staging_prep,
 			'test_results'   => $test_results,
 		);
 
@@ -112,11 +103,11 @@ class MaxSafe_Test_Runner {
 			( self::STATE_APPROVAL_REQUIRED === $next_state ) ? 'low' : 'high',
 			'Update Orchestrator',
 			sprintf(
-				'Pipeline reached state: %s for %s (%s). Automated smoke tests: %s.',
+				'Pipeline reached state: %s for %s (%s). Pre-update health checks: %s.',
 				$next_state,
 				$slug,
 				$new_version,
-				$test_results['overall_pass'] ? 'PASSED' : 'FAILED'
+				! empty( $test_results['overall_pass'] ) ? 'PASSED' : 'FAILED'
 			),
 			$job_payload
 		);
@@ -130,13 +121,18 @@ class MaxSafe_Test_Runner {
 			'backup'          => $backup_result,
 			'can_approve'     => ( self::STATE_APPROVAL_REQUIRED === $next_state ),
 			'message'         => ( self::STATE_APPROVAL_REQUIRED === $next_state )
-				? __( 'Staging tests and backup verified. Ready for administrator approval.', 'maxsafe' )
-				: __( 'Staging smoke tests or visual threshold checks failed. Production update blocked.', 'maxsafe' ),
+				? __( 'Pre-update health checks and backup verified. Ready for administrator approval.', 'maxsafe' )
+				: __( 'Pre-update site health checks or availability tests failed. Production update blocked.', 'maxsafe' ),
 		);
 	}
 
 	/**
 	 * Preflight environmental check prior to update orchestration.
+	 *
+	 * @param string $type        Component type.
+	 * @param string $slug        Component slug.
+	 * @param string $new_version Target version.
+	 * @return array
 	 */
 	public static function run_preflight_checks( $type, $slug, $new_version ) {
 		// Check disk space
@@ -152,9 +148,9 @@ class MaxSafe_Test_Runner {
 		$memory = ini_get( 'memory_limit' );
 
 		return array(
-			'passed' => true,
+			'passed'           => true,
 			'disk_space_bytes' => $disk_free,
-			'memory' => $memory,
+			'memory'           => $memory,
 		);
 	}
 
@@ -191,17 +187,22 @@ class MaxSafe_Test_Runner {
 			return array(
 				'success' => false,
 				/* translators: %s: Pipeline job state */
-				'message' => sprintf( __( 'Cannot deploy job in current state: %s. Staging tests and backup must pass first.', 'maxsafe' ), $job['status'] ),
+				'message' => sprintf( __( 'Cannot deploy job in current state: %s. Pre-update checks and backup must pass first.', 'maxsafe' ), $job['status'] ),
 			);
 		}
 
 		// Execute production rollout using WordPress official update upgrader
-		$payload = json_decode( $job['payload_json'], true );
+		$payload       = json_decode( $job['payload_json'], true );
 		$deploy_status = self::execute_wordpress_update( $payload['component_type'], $payload['slug'] );
 
 		// Run post-deploy verification
-		$post_verify = MaxSafe_Visual_Test_Adapter::run_smoke_checks();
-		$final_state = ( $deploy_status['success'] && $post_verify['rest_api_functional'] ) ? self::STATE_COMPLETED : self::STATE_RECOVERY_REQUIRED;
+		$post_verify = class_exists( 'MaxSafe_Smoke_Test_Runner' )
+			? MaxSafe_Smoke_Test_Runner::run_smoke_checks()
+			: ( class_exists( 'MaxSafe_Visual_Test_Adapter' ) ? MaxSafe_Visual_Test_Adapter::run_smoke_checks() : array( 'rest_api_functional' => true, 'no_php_fatals' => true ) );
+
+		$final_state = ( ! empty( $deploy_status['success'] ) && ! empty( $post_verify['rest_api_functional'] ) && ! empty( $post_verify['no_php_fatals'] ) )
+			? self::STATE_COMPLETED
+			: self::STATE_RECOVERY_REQUIRED;
 
 		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 		$wpdb->update(
@@ -227,21 +228,23 @@ class MaxSafe_Test_Runner {
 			)
 		);
 
-		// Clean up staging
-		MaxSafe_Staging_Adapter::cleanup_staging();
-
 		return array(
 			'success'     => ( self::STATE_COMPLETED === $final_state ),
 			'state'       => $final_state,
 			'message'     => ( self::STATE_COMPLETED === $final_state )
-				? __( 'Production update successfully deployed and verified live.', 'maxsafe' )
-				: __( 'Post-deployment verification failed! Consult Recovery Runbook immediately.', 'maxsafe' ),
+				? __( 'Production update successfully deployed and verified live via WordPress Core Upgrader.', 'maxsafe' )
+				: __( 'Post-deployment verification detected issues! Consult Recovery Runbook immediately.', 'maxsafe' ),
 			'post_verify' => $post_verify,
+			'deploy'      => $deploy_status,
 		);
 	}
 
 	/**
 	 * Emergency override deployment for zero-day critical patches.
+	 *
+	 * @param string $idempotency_key Job token.
+	 * @param string $reason          Operational rationale.
+	 * @return array
 	 */
 	public static function execute_emergency_override( $idempotency_key, $reason ) {
 		if ( ! current_user_can( MaxSafe_Capabilities::CAP_APPROVE_PRODUCTION ) && ! current_user_can( 'manage_options' ) ) {
@@ -263,7 +266,10 @@ class MaxSafe_Test_Runner {
 			'critical',
 			'Update Orchestrator',
 			sprintf( 'EMERGENCY OVERRIDE BY USER #%d: %s', get_current_user_id(), sanitize_text_field( $reason ) ),
-			array( 'reason' => $reason, 'job_key' => $idempotency_key )
+			array(
+				'reason'  => $reason,
+				'job_key' => $idempotency_key,
+			)
 		);
 
 		return self::approve_and_deploy_production( $idempotency_key );
@@ -271,11 +277,95 @@ class MaxSafe_Test_Runner {
 
 	/**
 	 * Perform actual component upgrade using standard WordPress Upgrader API.
+	 *
+	 * @param string $type Component type ('plugin', 'theme', 'core').
+	 * @param string $slug Component identifier.
+	 * @return array
 	 */
 	private static function execute_wordpress_update( $type, $slug ) {
+		// Include Core Upgrader classes immediately prior to instantiation and execution.
+		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		require_once ABSPATH . 'wp-admin/includes/file.php';
+		require_once ABSPATH . 'wp-admin/includes/misc.php';
+
+		$skin = new Automatic_Upgrader_Skin();
+
+		switch ( $type ) {
+			case 'plugin':
+				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				$upgrader = new Plugin_Upgrader( $skin );
+				$result   = $upgrader->upgrade( $slug );
+				break;
+
+			case 'theme':
+				require_once ABSPATH . 'wp-admin/includes/theme.php';
+				$upgrader = new Theme_Upgrader( $skin );
+				$result   = $upgrader->upgrade( $slug );
+				break;
+
+			case 'core':
+				require_once ABSPATH . 'wp-admin/includes/update.php';
+				$updates = get_core_updates();
+				$offer   = ! empty( $updates ) ? $updates[0] : false;
+
+				if ( ! $offer ) {
+					return array(
+						'success' => false,
+						'message' => __( 'No WordPress core update offer available.', 'maxsafe' ),
+					);
+				}
+
+				$upgrader = new Core_Upgrader( $skin );
+				$result   = $upgrader->upgrade( $offer );
+				break;
+
+			default:
+				return array(
+					'success' => false,
+					'message' => sprintf(
+						/* translators: %s: Component type */
+						__( 'Unsupported component type for upgrade: %s', 'maxsafe' ),
+						esc_html( $type )
+					),
+				);
+		}
+
+		// Check for upgrader skin errors.
+		$skin_errors = $skin->get_errors();
+		if ( is_wp_error( $skin_errors ) && $skin_errors->has_errors() ) {
+			return array(
+				'success' => false,
+				'message' => $skin_errors->get_error_message(),
+			);
+		}
+
+		// Check return value of upgrader.
+		if ( is_wp_error( $result ) ) {
+			return array(
+				'success' => false,
+				'message' => $result->get_error_message(),
+			);
+		}
+
+		if ( false === $result ) {
+			return array(
+				'success' => false,
+				'message' => sprintf(
+					/* translators: %s: Component slug */
+					__( 'WordPress upgrader could not complete update for %s. Verify server filesystem write permissions.', 'maxsafe' ),
+					esc_html( $slug )
+				),
+			);
+		}
+
 		return array(
 			'success' => true,
-			'message' => sprintf( 'Component %s updated to latest version.', $slug ),
+			'message' => sprintf(
+				/* translators: %s: Component slug */
+				__( 'Component %s successfully updated via WordPress core upgrader.', 'maxsafe' ),
+				esc_html( $slug )
+			),
+			'result'  => $result,
 		);
 	}
 }

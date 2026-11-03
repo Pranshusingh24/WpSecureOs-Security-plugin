@@ -321,7 +321,7 @@
 			var proceed = confirm(cfg.strings.confirm_override || 'Bypass safety gates?');
 			if (!proceed) return;
 
-			var reason = prompt('Document mandatory operational rationale for bypassing staging gates:');
+			var reason = prompt('Document mandatory operational rationale for bypassing safety gates:');
 			if (reason && reason.trim().length > 0) {
 				var key = $('#pipeline-idempotency-key').val();
 				$.post(cfg.ajax_url, {

@@ -1,10 +1,10 @@
 === MaxSafe ===
 Contributors: pranshusingh73baghel
-Tags: security, safe updates, staging, backup, vulnerability scanner
+Tags: security, safe updates, updates, backup, vulnerability scanner
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -15,18 +15,36 @@ Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Re
 **MaxSafe** is an enterprise-grade security operations and safe update orchestration platform for WordPress. Built for developers, agencies, and enterprise site owners, MaxSafe assesses update risk with verifiable evidence before touching a live website.
 
 ### Core Workflow:
-**Assess → Back up → Stage → Test → Approve → Deploy → Verify → Recover**
+**Assess → Back up → Preflight → Smoke Test → Approve → Deploy → Verify → Recover**
 
 ### Key Features:
 * **Explainable Update Risk Assessment:** Replaces black-box percentages with distinct Security Urgency (Routine, Important, Critical) and Deployment Confidence (Low, Moderate, High, Unknown) based on verifiable evidence.
 * **Continuous Security Validation:** Official WordPress core file checksum verification via api.wordpress.org, unauthorized executable script detection in uploads, and hardening configuration review.
 * **Vulnerability Intelligence Feed:** Built-in provider-agnostic vulnerability scanning for WordPress core, plugins, and themes.
 * **Verified Backups & Rollback Runbook:** Tests archive readability and SHA-256 integrity before declaring a backup verified. Documents exact point-in-time recovery steps.
-* **Staging & Safe Update Pipeline:** Automated Finite State Machine: preflight check → backup → staging clone → update in staging → automated smoke tests → admin approval gate → production deploy → post-deploy verification.
-* **Visual Regression & Smoke Tests:** Monitors critical pages, captures visual diffs with dynamic content masking, checks HTTP 200 statuses, parses PHP error logs, and simulates WooCommerce checkout sandbox flows.
+* **Pre-Update Health & Smoke Test Pipeline:** Automated verification pipeline: preflight environmental checks (disk space >= 50MB, memory limits) → verified pre-update backup → automated technical smoke tests (REST API status, PHP error log inspection, HTTP availability) → admin approval gate → native WordPress upgrader execution → post-deploy verification.
+* **Native WordPress Upgrader Integration:** Safely triggers core `Plugin_Upgrader`, `Theme_Upgrader`, and `Core_Upgrader` with automatic skin error capture and live status verification.
 * **Hosting-Honest PHP Runtime Advisor:** Identifies PHP lifecycle status (PHP 8.0, 8.1, 8.2, 8.3, 8.4) and provides hosting-specific execution runbooks for cPanel, Plesk, Cloudways, Kinsta, and WP Engine.
 * **Dual Authorization Architecture:** Every privileged action requires both explicit WordPress capabilities (7 custom roles) and CSRF nonce protection.
-* **Modern High-Contrast UI:** Sleek, high-contrast dark and light theme, JetBrains Mono telemetry, pulsing validation badges, and interactive pipeline runners.
+* **Zero External Fonts or Tracking:** 100% native system font stacks (`-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `ui-monospace`) with zero external CDNs, Google Fonts, or tracking scripts for strict privacy and GDPR compliance.
+
+== External Services ==
+
+MaxSafe connects to the following external services to deliver core security validation and optional updates:
+
+1. WordPress.org Core Checksums API
+* **Service URL:** `https://api.wordpress.org/core/checksums/1.0/`
+* **Purpose:** Verifies that official WordPress core files have not been modified, corrupted, or injected with unauthorized scripts.
+* **Data Transmitted:** Current WordPress version number, locale, and site URL in standard User-Agent headers. No personal user data or credentials are transmitted.
+* **When Transmitted:** Triggered only when an administrator executes a File Integrity scan from the Security screen or during scheduled daily integrity verification.
+* **Terms & Privacy Policy:** [WordPress.org Privacy Policy](https://wordpress.org/about/privacy/)
+
+2. MaxSafe Licensing & Threat Cloud
+* **Service URL:** `https://api.maxsafe.io` (or user-configured licensing endpoint)
+* **Purpose:** Validates optional customer license activation keys and synchronizes updated vulnerability threat definitions.
+* **Data Transmitted:** Site URL, active plugin version, and administrator-supplied license key string.
+* **When Transmitted:** Only upon explicit administrator action when entering a license key on the License screen or clicking "Check for New Releases".
+* **Terms & Privacy Policy:** [MaxSafe Privacy Policy](https://maxsafe-plugin.netlify.app/)
 
 == Installation ==
 
@@ -38,7 +56,7 @@ Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Re
 == Frequently Asked Questions ==
 
 = Does MaxSafe guarantee an update is 100% safe? =
-No tool can honestly guarantee an update is safe. MaxSafe provides explainable risk signals, automated staging tests, verified backups, and approval gates so you make confident, informed decisions.
+No tool can honestly guarantee an update is safe. MaxSafe provides explainable risk signals, automated pre-update smoke tests, verified backups, and approval gates so you make confident, informed decisions.
 
 = Does MaxSafe automatically upgrade PHP on my server? =
 No. A WordPress plugin running inside PHP cannot safely recompile or patch the host runtime. MaxSafe detects PHP versions, tests compatibility, and provides guided runbooks for your hosting provider.
@@ -54,11 +72,23 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 1. Overview Dashboard — Unified telemetry displaying real-time security posture, core checksum verification status, pending updates risk signals, and runtime health.
 2. License & Subscription Telemetry — Cryptographic license activation, site quota management, and plan tiers.
 3. Security & File Integrity — Official WordPress core checksums validation against api.wordpress.org signatures and uploads directory executable script detection.
-4. Platform Settings & Integrations — Threat intelligence feed configuration, staging visual regression tolerance thresholds, and fleet central control plane pairing.
-5. Staging Sandbox & Automated Smoke Tests — Isolated test environment posture (email suppression, indexing prevention, mock checkout) and automated REST API and WooCommerce checkout tests.
+4. Platform Settings & Integrations — Threat intelligence feed configuration, critical test URL benchmarks, and fleet central control plane pairing.
+5. Pre-Update Health & Automated Smoke Tests — Environmental preflight benchmarks (disk space, PHP memory, latest backup) and automated technical smoke tests (REST API, PHP error log, login endpoint, latency).
 6. Explainable Update Risk Assessment — Multi-factor risk engine showing Security Urgency, Deployment Confidence, granular risk factors, and guided safe deployment workflows.
 
 == Changelog ==
+
+= 1.2.1 =
+* WordPress.org Plugin Review & PCP Compliance:
+  * Removed remote Google Fonts enqueuing in favor of high-performance native system font stacks.
+  * Upgraded bundled DataTables library to official stable DataTables v2.2.2 and Responsive v3.0.4.
+  * Refactored update pipeline to execute native WordPress Core Upgrader API (Plugin_Upgrader, Theme_Upgrader, Core_Upgrader).
+  * Replaced simulated test stubs with genuine Pre-Update Health & Smoke Test Runner (REST API checks, PHP error log auditing, HTTP response latency).
+  * Added explicit External Services disclosures for WordPress.org Core Checksums API and licensing endpoints.
+  * Updated contributor profile username to pranshusingh73baghel.
+  * Stripped all UTF-8 Byte Order Marks (BOM) and normalized mixed line endings.
+  * Resolved direct database query PHPCS sniffs and prefixed all template global variables.
+  * Set tested WordPress compatibility to 7.1.
 
 = 1.2.0 =
 * WordPress.org Directory Compliance: Rebranded plugin to MaxSafe with unique slug maxsafe.
@@ -88,12 +118,12 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 * Initial enterprise release.
 * Core file integrity monitoring via WordPress checksums API.
 * Explainable risk assessment engine.
-* Safe update staging pipeline with approval gates.
-* Visual regression and automated smoke test runner.
+* Safe update pipeline with approval gates.
+* Automated smoke test runner.
 * Verified backups and recovery runbook.
 * Modern dark telemetry console and interactive pipeline runner.
 
 == Upgrade Notice ==
 
-= 1.2.0 =
-Production Release: Rebranded to MaxSafe for WordPress.org compliance. Enhanced licensing architecture, cryptographic verification, and complete responsive telemetry console. Recommended update for all installations.
+= 1.2.1 =
+WordPress.org Directory & Plugin Check (PCP) Compliance Release: DataTables v2.2.2 upgrade, native core upgrader integration, Pre-Update Health & Smoke Testing, and enhanced privacy compliance with zero remote fonts. Recommended update for all installations.

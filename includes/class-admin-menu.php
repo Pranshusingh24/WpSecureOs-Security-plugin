@@ -87,8 +87,8 @@ class MaxSafe_Admin_Menu {
 		// 6. Submenu: Staging & Visual Tests
 		add_submenu_page(
 			'maxsafe',
-			__( 'Staging & Visual Tests — MaxSafe', 'maxsafe' ),
-			__( 'Staging & Tests', 'maxsafe' ),
+			__( 'Health & Pre-Update Tests — MaxSafe', 'maxsafe' ),
+			__( 'Health & Tests', 'maxsafe' ),
 			MaxSafe_Capabilities::CAP_PREPARE_UPDATE,
 			'maxsafe-staging',
 			array( __CLASS__, 'render_staging_page' )

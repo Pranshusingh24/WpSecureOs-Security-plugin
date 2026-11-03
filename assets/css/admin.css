@@ -484,7 +484,7 @@ table.dataTable.display tbody tr:hover {
 /* ==========================================================================
    DataTables Controls: Top & Bottom Toolbars & Responsive Styling
    ========================================================================== */
-.dataTables_wrapper {
+.dataTables_wrapper, .dt-container {
 	position: relative;
 	clear: both;
 	width: 100%;
@@ -504,7 +504,7 @@ table.dataTable.display tbody tr:hover {
 	box-sizing: border-box;
 }
 
-.dataTables_wrapper .dataTables_length {
+.dataTables_wrapper .dataTables_length, .dt-container .dt-length {
 	float: none !important;
 	display: inline-flex !important;
 	align-items: center !important;
@@ -512,7 +512,7 @@ table.dataTable.display tbody tr:hover {
 	flex-shrink: 0;
 }
 
-.dataTables_wrapper .dataTables_length label {
+.dataTables_wrapper .dataTables_length label, .dt-container .dt-length label {
 	display: inline-flex !important;
 	align-items: center !important;
 	gap: 8px !important;
@@ -523,7 +523,7 @@ table.dataTable.display tbody tr:hover {
 	cursor: pointer;
 }
 
-.dataTables_wrapper .dataTables_length select {
+.dataTables_wrapper .dataTables_length select, .dt-container .dt-length select {
 	height: 36px !important;
 	line-height: 34px !important;
 	padding: 0 28px 0 10px !important;
@@ -540,13 +540,13 @@ table.dataTable.display tbody tr:hover {
 	transition: border-color var(--safe-transition), box-shadow var(--safe-transition) !important;
 }
 
-.dataTables_wrapper .dataTables_length select:focus {
+.dataTables_wrapper .dataTables_length select:focus, .dt-container .dt-length select:focus {
 	border-color: var(--safe-primary) !important;
 	box-shadow: 0 0 0 2px var(--safe-primary-light) !important;
 }
 
 /* Search filter input - No search icon */
-.dataTables_wrapper .dataTables_filter {
+.dataTables_wrapper .dataTables_filter, .dt-container .dt-search {
 	float: none !important;
 	display: inline-flex !important;
 	align-items: center !important;
@@ -554,7 +554,7 @@ table.dataTable.display tbody tr:hover {
 	margin-left: auto;
 }
 
-.dataTables_wrapper .dataTables_filter label {
+.dataTables_wrapper .dataTables_filter label, .dt-container .dt-search label {
 	display: inline-flex !important;
 	align-items: center !important;
 	margin: 0 !important;
@@ -563,7 +563,7 @@ table.dataTable.display tbody tr:hover {
 	color: transparent !important;
 }
 
-.dataTables_wrapper .dataTables_filter input {
+.dataTables_wrapper .dataTables_filter input, .dt-container .dt-search input {
 	height: 36px !important;
 	line-height: 34px !important;
 	padding: 0 12px !important;
@@ -581,7 +581,7 @@ table.dataTable.display tbody tr:hover {
 	transition: border-color var(--safe-transition), box-shadow var(--safe-transition), width var(--safe-transition) !important;
 }
 
-.dataTables_wrapper .dataTables_filter input:focus {
+.dataTables_wrapper .dataTables_filter input:focus, .dt-container .dt-search input:focus {
 	border-color: var(--safe-primary) !important;
 	box-shadow: 0 0 0 2px var(--safe-primary-light) !important;
 	width: 260px !important;
@@ -618,7 +618,7 @@ table.dataTable.display tbody tr:hover {
 	box-sizing: border-box;
 }
 
-.dataTables_wrapper .dataTables_info {
+.dataTables_wrapper .dataTables_info, .dt-container .dt-info {
 	float: none !important;
 	padding: 0 !important;
 	font-size: 13px !important;
@@ -626,7 +626,7 @@ table.dataTable.display tbody tr:hover {
 	font-weight: 500 !important;
 }
 
-.dataTables_wrapper .dataTables_paginate {
+.dataTables_wrapper .dataTables_paginate, .dt-container .dt-paging {
 	float: none !important;
 	padding: 0 !important;
 	display: inline-flex !important;
@@ -634,7 +634,7 @@ table.dataTable.display tbody tr:hover {
 	gap: 4px !important;
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button {
+.dataTables_wrapper .dataTables_paginate .paginate_button, .dt-container .dt-paging button.dt-paging-button {
 	display: inline-flex !important;
 	align-items: center !important;
 	justify-content: center !important;
@@ -756,7 +756,7 @@ table.dataTable > tbody > tr.child span.dtr-title {
 /* ==========================================================================
    WpSecureOs DataTables Cyber-Slate & Electric-Cyan Integration
    ========================================================================== */
-.dataTables_wrapper {
+.dataTables_wrapper, .dt-container {
 	font-family: var(--safe-font-sans);
 	font-size: 13px;
 	color: var(--safe-text);
@@ -767,7 +767,7 @@ table.dataTable > tbody > tr.child span.dtr-title {
 }
 
 .dataTables_wrapper .dataTables_length,
-.dataTables_wrapper .dataTables_filter {
+.dataTables_wrapper .dataTables_filter, .dt-container .dt-search {
 	display: inline-flex;
 	align-items: center;
 	margin-bottom: 14px;
@@ -776,16 +776,16 @@ table.dataTable > tbody > tr.child span.dtr-title {
 	font-weight: 500;
 }
 
-.dataTables_wrapper .dataTables_length {
+.dataTables_wrapper .dataTables_length, .dt-container .dt-length {
 	float: left;
 }
 
-.dataTables_wrapper .dataTables_filter {
+.dataTables_wrapper .dataTables_filter, .dt-container .dt-search {
 	float: right;
 	text-align: right;
 }
 
-.dataTables_wrapper .dataTables_filter input {
+.dataTables_wrapper .dataTables_filter input, .dt-container .dt-search input {
 	border: 1px solid var(--safe-border) !important;
 	border-radius: var(--safe-radius-sm) !important;
 	padding: 6px 12px !important;
@@ -800,12 +800,12 @@ table.dataTable > tbody > tr.child span.dtr-title {
 	max-width: 100% !important;
 }
 
-.dataTables_wrapper .dataTables_filter input:focus {
+.dataTables_wrapper .dataTables_filter input:focus, .dt-container .dt-search input:focus {
 	border-color: var(--safe-cyan) !important;
 	box-shadow: 0 0 0 3px var(--safe-cyan-glow) !important;
 }
 
-.dataTables_wrapper .dataTables_length select {
+.dataTables_wrapper .dataTables_length select, .dt-container .dt-length select {
 	border: 1px solid var(--safe-border) !important;
 	border-radius: var(--safe-radius-sm) !important;
 	padding: 4px 8px !important;
@@ -933,20 +933,20 @@ table.dataTable>tbody>tr.child span.dtr-data {
 }
 
 /* DataTables Footer & Pagination */
-.dataTables_wrapper .dataTables_info {
+.dataTables_wrapper .dataTables_info, .dt-container .dt-info {
 	float: left;
 	padding-top: 10px;
 	font-size: 12px;
 	color: var(--safe-text-muted);
 }
 
-.dataTables_wrapper .dataTables_paginate {
+.dataTables_wrapper .dataTables_paginate, .dt-container .dt-paging {
 	float: right;
 	text-align: right;
 	padding-top: 6px;
 }
 
-.dataTables_wrapper .dataTables_paginate .paginate_button {
+.dataTables_wrapper .dataTables_paginate .paginate_button, .dt-container .dt-paging button.dt-paging-button {
 	box-sizing: border-box;
 	display: inline-block;
 	min-width: 28px;
@@ -988,7 +988,7 @@ table.dataTable>tbody>tr.child span.dtr-data {
 @media (max-width: 640px) {
 
 	.dataTables_wrapper .dataTables_length,
-	.dataTables_wrapper .dataTables_filter {
+	.dataTables_wrapper .dataTables_filter, .dt-container .dt-search {
 		width: 100%;
 		display: flex;
 		justify-content: space-between;
@@ -996,14 +996,14 @@ table.dataTable>tbody>tr.child span.dtr-data {
 		margin-bottom: 8px;
 	}
 
-	.dataTables_wrapper .dataTables_filter input {
+	.dataTables_wrapper .dataTables_filter input, .dt-container .dt-search input {
 		width: 100% !important;
 		margin-left: 0 !important;
 		margin-top: 4px !important;
 	}
 
 	.dataTables_wrapper .dataTables_info,
-	.dataTables_wrapper .dataTables_paginate {
+	.dataTables_wrapper .dataTables_paginate, .dt-container .dt-paging {
 		width: 100%;
 		float: none;
 		text-align: center;
@@ -1867,7 +1867,7 @@ table.dataTable>tbody>tr.child span.dtr-data {
 	background: #090d16 !important;
 	border: 1px solid #334155 !important;
 	color: #38bdf8 !important;
-	font-family: 'JetBrains Mono', monospace !important;
+	font-family: var(--safe-font-mono) !important;
 	font-size: 14px !important;
 	font-weight: 600 !important;
 	padding: 10px 14px !important;
@@ -1930,7 +1930,7 @@ table.dataTable>tbody>tr.child span.dtr-data {
 	padding: 2px 8px;
 	border-radius: 4px;
 	font-weight: 700;
-	font-family: 'JetBrains Mono', monospace;
+	font-family: var(--safe-font-mono);
 }
 
 .crypto-badge {
@@ -2054,7 +2054,7 @@ table.dataTable>tbody>tr.child span.dtr-data {
 	font-size: 38px;
 	font-weight: 800;
 	color: #ffffff;
-	font-family: 'JetBrains Mono', monospace;
+	font-family: var(--safe-font-mono);
 	line-height: 1;
 }
 
@@ -2188,22 +2188,22 @@ table.dataTable>tbody>tr.child span.dtr-data {
 		gap: 12px;
 	}
 
-	.dataTables_wrapper .dataTables_length {
+	.dataTables_wrapper .dataTables_length, .dt-container .dt-length {
 		width: 100%;
 		justify-content: flex-start;
 	}
 
-	.dataTables_wrapper .dataTables_filter {
+	.dataTables_wrapper .dataTables_filter, .dt-container .dt-search {
 		width: 100% !important;
 		margin-left: 0 !important;
 	}
 
-	.dataTables_wrapper .dataTables_filter label {
+	.dataTables_wrapper .dataTables_filter label, .dt-container .dt-search label {
 		width: 100% !important;
 	}
 
 	.dataTables_wrapper .dataTables_filter input,
-	.dataTables_wrapper .dataTables_filter input:focus {
+	.dataTables_wrapper .dataTables_filter input:focus, .dt-container .dt-search input:focus {
 		width: 100% !important;
 	}
 
@@ -2214,7 +2214,7 @@ table.dataTable>tbody>tr.child span.dtr-data {
 		gap: 12px;
 	}
 
-	.dataTables_wrapper .dataTables_paginate {
+	.dataTables_wrapper .dataTables_paginate, .dt-container .dt-paging {
 		flex-wrap: wrap;
 		justify-content: center;
 	}
