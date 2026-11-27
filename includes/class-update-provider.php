@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Update_Provider {
+class Maxsafe_Update_Provider {
 
 	/**
 	 * Get all pending updates across Core, Plugins, Themes along with explainable risk assessment.

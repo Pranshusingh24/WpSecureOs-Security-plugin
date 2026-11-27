@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Smoke_Test_Runner {
+class Maxsafe_Smoke_Test_Runner {
 
 	/**
 	 * Run comprehensive smoke test and environmental health suite.
@@ -172,8 +172,5 @@ class MaxSafe_Smoke_Test_Runner {
 // Backwards compatibility alias.
 if ( ! class_exists( 'MaxSafe_Visual_Test_Adapter' ) ) {
 	class_alias( 'MaxSafe_Smoke_Test_Runner', 'MaxSafe_Visual_Test_Adapter' );
-}
-if ( ! class_exists( 'WpSecureOs_Visual_Test_Adapter' ) ) {
-	class_alias( 'MaxSafe_Smoke_Test_Runner', 'WpSecureOs_Visual_Test_Adapter' );
 }
 

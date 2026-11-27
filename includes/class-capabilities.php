@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Capabilities {
+class Maxsafe_Capabilities {
 
 	/**
 	 * List of custom capabilities.
@@ -66,18 +66,6 @@ class MaxSafe_Capabilities {
 		if ( ! empty( $allcaps['manage_options'] ) ) {
 			foreach ( array_keys( self::get_all_capabilities() ) as $cap ) {
 				$allcaps[ $cap ] = true;
-			}
-			$legacy_caps = array(
-				'wpsecureos_view_dashboard',
-				'wpsecureos_view_security',
-				'wpsecureos_manage_settings',
-				'wpsecureos_run_scan',
-				'wpsecureos_prepare_update',
-				'wpsecureos_approve_production',
-				'wpsecureos_manage_recovery',
-			);
-			foreach ( $legacy_caps as $old_cap ) {
-				$allcaps[ $old_cap ] = true;
 			}
 		}
 		return $allcaps;

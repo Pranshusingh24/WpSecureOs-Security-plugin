@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Inventory {
+class Maxsafe_Inventory {
 
 	/**
 	 * Collect full site inventory safely without exposing credentials.

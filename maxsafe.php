@@ -29,33 +29,17 @@ define( 'MAXSAFE_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 define( 'MAXSAFE_MIN_PHP', '7.4' );
 define( 'MAXSAFE_MIN_WP', '6.2' );
 
-// Backwards-compatibility constants.
-if ( ! defined( 'WPSECUREOS_VERSION' ) ) {
-	define( 'WPSECUREOS_VERSION', MAXSAFE_VERSION );
-}
-if ( ! defined( 'WPSECUREOS_PLUGIN_FILE' ) ) {
-	define( 'WPSECUREOS_PLUGIN_FILE', MAXSAFE_PLUGIN_FILE );
-}
-if ( ! defined( 'WPSECUREOS_PLUGIN_DIR' ) ) {
-	define( 'WPSECUREOS_PLUGIN_DIR', MAXSAFE_PLUGIN_DIR );
-}
-if ( ! defined( 'WPSECUREOS_PLUGIN_URL' ) ) {
-	define( 'WPSECUREOS_PLUGIN_URL', MAXSAFE_PLUGIN_URL );
-}
-
 /**
- * Autoloader for MaxSafe and backwards-compatible WpSecureOs classes.
+ * Autoloader for MaxSafe classes.
  *
  * @param string $class_name Class name being loaded.
  */
 spl_autoload_register( function ( $class_name ) {
-	if ( 0 === strpos( $class_name, 'MaxSafe_' ) ) {
-		$relative_class = substr( $class_name, 8 );
-	} elseif ( 0 === strpos( $class_name, 'WpSecureOs_' ) ) {
-		$relative_class = substr( $class_name, 11 );
-	} else {
+	if ( 0 !== stripos( $class_name, 'MaxSafe_' ) && 0 !== stripos( $class_name, 'Maxsafe_' ) ) {
 		return;
 	}
+
+	$relative_class = substr( $class_name, 8 );
 
 	// Format class-name to filename: MaxSafe_Risk_Assessor -> class-risk-assessor.php
 	$file_name = 'class-' . strtolower( str_replace( '_', '-', $relative_class ) ) . '.php';
@@ -64,10 +48,10 @@ spl_autoload_register( function ( $class_name ) {
 	if ( file_exists( $file_path ) ) {
 		require_once $file_path;
 
-		$maxsafe_class = 'MaxSafe_' . $relative_class;
-		$legacy_class  = 'WpSecureOs_' . $relative_class;
-		if ( class_exists( $maxsafe_class ) && ! class_exists( $legacy_class, false ) ) {
-			class_alias( $maxsafe_class, $legacy_class );
+		$canonical = 'Maxsafe_' . $relative_class;
+		$studly    = 'MaxSafe_' . $relative_class;
+		if ( class_exists( $canonical ) && ! class_exists( $studly, false ) ) {
+			class_alias( $canonical, $studly );
 		}
 	}
 } );

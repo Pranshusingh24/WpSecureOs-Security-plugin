@@ -12,7 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_License_Manager {
+class Maxsafe_License_Manager {
 
 	/**
 	 * Option key storing persistent license state.
@@ -22,7 +22,7 @@ class MaxSafe_License_Manager {
 	/**
 	 * Default Licensing Server Base URL.
 	 */
-	const DEFAULT_SERVER_URL = 'https://licensing.wpsecureos.com';
+	const DEFAULT_SERVER_URL = 'https://api.maxsafe.io';
 
 	/**
 	 * Bundled Public Key for server signature verification.
@@ -130,13 +130,10 @@ class MaxSafe_License_Manager {
 				'timeout'   => 15,
 				'sslverify' => true,
 				'headers'   => array(
-					'Content-Type'                => 'application/json',
-					'X-MaxSafe-Domain'            => $domain,
-					'X-MaxSafe-Site-Url'          => $site_url,
-					'X-MaxSafe-Client-Version'    => $client_ver,
-					'X-WpSecureOs-Domain'         => $domain,
-					'X-WpSecureOs-Site-Url'       => $site_url,
-					'X-WpSecureOs-Client-Version' => $client_ver,
+					'Content-Type'             => 'application/json',
+					'X-MaxSafe-Domain'         => $domain,
+					'X-MaxSafe-Site-Url'       => $site_url,
+					'X-MaxSafe-Client-Version' => $client_ver,
 				),
 				'body'      => wp_json_encode( $body ),
 			)
@@ -408,9 +405,6 @@ class MaxSafe_License_Manager {
 	public static function get_server_url() {
 		if ( defined( 'MAXSAFE_LICENSING_SERVER_URL' ) ) {
 			return rtrim( MAXSAFE_LICENSING_SERVER_URL, '/' );
-		}
-		if ( defined( 'WPSECUREOS_LICENSING_SERVER_URL' ) ) {
-			return rtrim( WPSECUREOS_LICENSING_SERVER_URL, '/' );
 		}
 		return apply_filters( 'maxsafe_licensing_server_url', self::DEFAULT_SERVER_URL );
 	}

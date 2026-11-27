@@ -10,24 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 $maxsafe_settings  = get_option( 'maxsafe_settings', get_option( 'wpsecureos_settings', array() ) );
-$maxsafe_connector = class_exists( 'MaxSafe_Central_Connector' ) ? MaxSafe_Central_Connector::get_status() : ( class_exists( 'WpSecureOs_Central_Connector' ) ? WpSecureOs_Central_Connector::get_status() : array( 'connected' => false ) );
+$maxsafe_connector = class_exists( 'Maxsafe_Central_Connector' ) ? Maxsafe_Central_Connector::get_status() : ( class_exists( 'MaxSafe_Central_Connector' ) ? MaxSafe_Central_Connector::get_status() : array( 'connected' => false ) );
 
 // Handle central pairing submission
-if ( isset( $_POST['maxsafe_enroll_central'] ) || isset( $_POST['wpsecureos_enroll_central'] ) ) {
+if ( isset( $_POST['maxsafe_enroll_central'] ) ) {
 	if ( function_exists( 'check_admin_referer' ) ) {
-		if ( isset( $_POST['maxsafe_enroll_central'] ) ) {
-			check_admin_referer( 'maxsafe_central_enroll_nonce' );
-		} else {
-			check_admin_referer( 'wpsecureos_central_enroll_nonce' );
-		}
+		check_admin_referer( 'maxsafe_central_enroll_nonce' );
 	}
 	$maxsafe_central_url = isset( $_POST['central_dashboard_url'] ) ? sanitize_text_field( wp_unslash( $_POST['central_dashboard_url'] ) ) : '';
 	$maxsafe_token       = isset( $_POST['central_pairing_token'] ) ? sanitize_text_field( wp_unslash( $_POST['central_pairing_token'] ) ) : '';
 
-	if ( class_exists( 'MaxSafe_Central_Connector' ) ) {
-		$maxsafe_enroll_res = MaxSafe_Central_Connector::enroll_site( $maxsafe_central_url, $maxsafe_token );
-	} elseif ( class_exists( 'WpSecureOs_Central_Connector' ) ) {
-		$maxsafe_enroll_res = WpSecureOs_Central_Connector::enroll_site( $maxsafe_central_url, $maxsafe_token );
+	if ( class_exists( 'Maxsafe_Central_Connector' ) || class_exists( 'MaxSafe_Central_Connector' ) ) {
+		$maxsafe_enroll_res = Maxsafe_Central_Connector::enroll_site( $maxsafe_central_url, $maxsafe_token );
 	} else {
 		$maxsafe_enroll_res = array( 'success' => false, 'message' => __( 'Connector class not found.', 'maxsafe' ) );
 	}

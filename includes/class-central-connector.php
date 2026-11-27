@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Central_Connector {
+class Maxsafe_Central_Connector {
 
 	/**
 	 * Pair this site with a Central Dashboard instance using a secure one-time pairing code.

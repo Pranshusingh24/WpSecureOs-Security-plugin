@@ -30,9 +30,7 @@ $maxsafe_updates_count = count( $maxsafe_pending_updates );
 
 $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-security-logo.png' )
 	? MAXSAFE_PLUGIN_URL . 'assets/images/maxsafe-security-logo.png'
-	: ( file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/logo.png' )
-		? MAXSAFE_PLUGIN_URL . 'assets/images/logo.png'
-		: MAXSAFE_PLUGIN_URL . 'assets/images/wpsecureos-security-logo.png' );
+	: MAXSAFE_PLUGIN_URL . 'assets/images/logo.png';
 ?>
 <div class="wrap maxsafe-wrap wpsecureos-wrap">
 	<h1 class="wp-heading-inline screen-reader-text"><?php esc_html_e( 'MaxSafe Security Platform', 'maxsafe' ); ?></h1>
@@ -78,41 +76,41 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 
 	<!-- Navigation Tabs -->
 	<nav class="maxsafe-nav-tabs wpsecureos-nav-tabs">
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'dashboard' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'dashboard' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-dashboard"></span>
 			<?php esc_html_e( 'Overview', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-updates' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'updates' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-updates' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'updates' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-update"></span>
 			<?php esc_html_e( 'Updates & Safe Deploy', 'maxsafe' ); ?>
 			<?php if ( $maxsafe_updates_count > 0 ) : ?>
 				<span class="tab-badge"><?php echo (int) $maxsafe_updates_count; ?></span>
 			<?php endif; ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-security' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'security' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-security' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'security' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-shield-alt"></span>
 			<?php esc_html_e( 'Security & Integrity', 'maxsafe' ); ?>
 			<?php if ( $maxsafe_critical_vulns_count > 0 ) : ?>
 				<span class="tab-badge" style="background:#ef4444; color:#fff;"><?php echo (int) $maxsafe_critical_vulns_count; ?></span>
 			<?php endif; ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-backups' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'backup-status' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-backups' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'backup-status' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-backup"></span>
 			<?php esc_html_e( 'Backups & Recovery', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-staging' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'staging-tests' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-staging' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'staging-tests' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-heart"></span>
 			<?php esc_html_e( 'Health & Smoke Tests', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-logs' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'activity-log' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-logs' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'activity-log' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-list-view"></span>
 			<?php esc_html_e( 'Audit Log', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-settings' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'settings' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-settings' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'settings' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-admin-settings"></span>
 			<?php esc_html_e( 'Settings', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-license' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'pricing-license' === $current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-license' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'pricing-license' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-admin-network"></span>
 			<?php esc_html_e( 'License', 'maxsafe' ); ?>
 		</a>
@@ -121,8 +119,8 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 	<!-- Main Tab View Content -->
 	<main class="maxsafe-content wpsecureos-content">
 		<?php
-		if ( file_exists( $template_file ) ) {
-			include $template_file;
+		if ( file_exists( $maxsafe_template_file ) ) {
+			include $maxsafe_template_file;
 		}
 		?>
 	</main>

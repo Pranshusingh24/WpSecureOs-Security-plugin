@@ -9,19 +9,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Rest_Controller {
+class Maxsafe_Rest_Controller {
 
-	const NAMESPACE        = 'maxsafe/v1';
-	const LEGACY_NAMESPACE = 'wpsecureos/v1';
+	const NAMESPACE = 'maxsafe/v1';
 
 	/**
 	 * Register all REST API routes.
 	 */
 	public static function register_routes() {
-		$namespaces = array( self::NAMESPACE, self::LEGACY_NAMESPACE );
+		$ns = self::NAMESPACE;
 
-		foreach ( $namespaces as $ns ) {
-			// 1. GET /status
+		// 1. GET /status
 			register_rest_route(
 				$ns,
 				'/status',
@@ -141,7 +139,6 @@ class MaxSafe_Rest_Controller {
 					'permission_callback' => array( __CLASS__, 'check_manage_settings_permission' ),
 				)
 			);
-		}
 	}
 
 	// Permission Callbacks

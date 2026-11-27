@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Risk_Assessor {
+class Maxsafe_Risk_Assessor {
 
 	// Security Urgency Labels
 	const URGENCY_ROUTINE   = 'Routine';

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Event_Logger {
+class Maxsafe_Event_Logger {
 
 	/**
 	 * Log a security or administrative audit event.

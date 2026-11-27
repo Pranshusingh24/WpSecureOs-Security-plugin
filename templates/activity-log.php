@@ -14,7 +14,7 @@ $maxsafe_page     = isset( $_GET['log_page'] ) ? max( 1, (int) $_GET['log_page']
 $maxsafe_severity = isset( $_GET['severity'] ) ? sanitize_text_field( wp_unslash( $_GET['severity'] ) ) : '';
 $maxsafe_search   = isset( $_GET['search'] ) ? sanitize_text_field( wp_unslash( $_GET['search'] ) ) : '';
 
-$maxsafe_logs_data   = class_exists( 'MaxSafe_Event_Logger' ) ? MaxSafe_Event_Logger::get_events( $maxsafe_page, 20, $maxsafe_severity, $maxsafe_search ) : ( class_exists( 'WpSecureOs_Event_Logger' ) ? WpSecureOs_Event_Logger::get_events( $maxsafe_page, 20, $maxsafe_severity, $maxsafe_search ) : array( 'items' => array(), 'total_pages' => 1 ) );
+$maxsafe_logs_data   = ( class_exists( 'Maxsafe_Event_Logger' ) || class_exists( 'MaxSafe_Event_Logger' ) ) ? MaxSafe_Event_Logger::get_events( $maxsafe_page, 20, $maxsafe_severity, $maxsafe_search ) : array( 'items' => array(), 'total_pages' => 1 );
 $maxsafe_events      = $maxsafe_logs_data['items'];
 $maxsafe_total_pages = $maxsafe_logs_data['total_pages'];
 ?>

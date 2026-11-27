@@ -9,8 +9,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$maxsafe_backups       = class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_all_backups() : ( class_exists( 'WpSecureOs_Backup_Adapter' ) ? WpSecureOs_Backup_Adapter::get_all_backups() : array() );
-$maxsafe_latest_backup = class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_latest_verified_backup() : ( class_exists( 'WpSecureOs_Backup_Adapter' ) ? WpSecureOs_Backup_Adapter::get_latest_verified_backup() : false );
+$maxsafe_backups       = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Backup_Adapter::get_all_backups() : ( class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_all_backups() : array() );
+$maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Backup_Adapter::get_latest_verified_backup() : ( class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_latest_verified_backup() : false );
 ?>
 
 <!-- Verified Backups Overview -->

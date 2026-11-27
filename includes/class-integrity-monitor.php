@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Integrity_Monitor {
+class Maxsafe_Integrity_Monitor {
 
 	/**
 	 * Run complete integrity verification.

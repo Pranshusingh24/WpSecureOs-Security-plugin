@@ -9,14 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-if ( ! defined( 'ARRAY_A' ) ) {
-	define( 'ARRAY_A', 'ARRAY_A' );
-}
-if ( ! defined( 'ARRAY_N' ) ) {
-	define( 'ARRAY_N', 'ARRAY_N' );
-}
-
-class MaxSafe_Backup_Adapter {
+class Maxsafe_Backup_Adapter {
 
 	/**
 	 * Create a verified backup archive (DB schema + manifests).

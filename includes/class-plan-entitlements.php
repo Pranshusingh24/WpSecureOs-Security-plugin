@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Plan_Entitlements {
+class Maxsafe_Plan_Entitlements {
 
 	const PLAN_FREE     = 'free';
 	const PLAN_PRO      = 'pro';

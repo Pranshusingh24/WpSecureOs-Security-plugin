@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Admin_Menu {
+class Maxsafe_Admin_Menu {
 
 	/**
 	 * Register MaxSafe top-level and submenu items.
@@ -166,10 +166,10 @@ class MaxSafe_Admin_Menu {
 	 * @param string $template_name
 	 */
 	private static function render_template( $template_name ) {
-		$template_file = MAXSAFE_PLUGIN_DIR . 'templates/' . $template_name . '.php';
-		if ( file_exists( $template_file ) ) {
+		$maxsafe_template_file = MAXSAFE_PLUGIN_DIR . 'templates/' . $template_name . '.php';
+		if ( file_exists( $maxsafe_template_file ) ) {
 			// Include master layout which includes the specific template
-			$current_tab = $template_name;
+			$maxsafe_current_tab = $template_name;
 			include MAXSAFE_PLUGIN_DIR . 'templates/layout.php';
 		} else {
 			/* translators: %s: Template file name */

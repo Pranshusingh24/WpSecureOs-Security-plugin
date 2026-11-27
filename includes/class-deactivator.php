@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Deactivator {
+class Maxsafe_Deactivator {
 
 	/**
 	 * Run deactivation routines.

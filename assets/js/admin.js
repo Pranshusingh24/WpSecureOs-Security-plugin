@@ -5,7 +5,7 @@
 (function($) {
 	'use strict';
 
-	var cfg = window.maxsafe_vars || window.wpsecureos_vars || {
+	var cfg = window.maxsafe_vars || {
 		ajax_url: '',
 		nonce: '',
 		strings: {
@@ -441,7 +441,6 @@
 	};
 
 	window.MaxSafe = MaxSafe;
-	window.WpSecureOs = MaxSafe;
 
 	$(document).ready(function() {
 		MaxSafe.init();

@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Php_Advisor {
+class Maxsafe_Php_Advisor {
 
 	/**
 	 * Get PHP lifecycle data based on official php.net releases.

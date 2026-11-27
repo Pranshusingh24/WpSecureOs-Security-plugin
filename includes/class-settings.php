@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Settings {
+class Maxsafe_Settings {
 
 	/**
 	 * Register settings using WordPress Settings API.
@@ -18,16 +18,6 @@ class MaxSafe_Settings {
 		register_setting(
 			'maxsafe_settings_group',
 			'maxsafe_settings',
-			array(
-				'type'              => 'array',
-				'sanitize_callback' => array( __CLASS__, 'sanitize_settings' ),
-				'default'           => array(),
-			)
-		);
-		// Legacy setting group support
-		register_setting(
-			'wpsecureos_settings_group',
-			'wpsecureos_settings',
 			array(
 				'type'              => 'array',
 				'sanitize_callback' => array( __CLASS__, 'sanitize_settings' ),

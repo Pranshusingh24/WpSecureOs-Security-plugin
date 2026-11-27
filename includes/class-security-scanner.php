@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Security_Scanner {
+class Maxsafe_Security_Scanner {
 
 	/**
 	 * Run full security scan: Hardening posture + Vulnerability intelligence.

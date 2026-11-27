@@ -9,15 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$maxsafe_license_data = class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::get_license() : ( class_exists( 'WpSecureOs_License_Manager' ) ? WpSecureOs_License_Manager::get_license() : array() );
-$maxsafe_all_plans    = class_exists( 'MaxSafe_Plan_Entitlements' ) ? MaxSafe_Plan_Entitlements::get_all_plans() : ( class_exists( 'WpSecureOs_Plan_Entitlements' ) ? WpSecureOs_Plan_Entitlements::get_all_plans() : array() );
+$maxsafe_license_data = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_License_Manager::get_license() : ( class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::get_license() : array() );
+$maxsafe_all_plans    = class_exists( 'Maxsafe_Plan_Entitlements' ) ? Maxsafe_Plan_Entitlements::get_all_plans() : ( class_exists( 'MaxSafe_Plan_Entitlements' ) ? MaxSafe_Plan_Entitlements::get_all_plans() : array() );
 $maxsafe_current_plan = isset( $maxsafe_license_data['plan'] ) ? $maxsafe_license_data['plan'] : 'free';
 $maxsafe_status       = isset( $maxsafe_license_data['status'] ) ? $maxsafe_license_data['status'] : 'unlicensed';
-$maxsafe_is_active    = class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::is_active() : ( class_exists( 'WpSecureOs_License_Manager' ) ? WpSecureOs_License_Manager::is_active() : false );
-$maxsafe_in_grace     = class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::is_in_grace_period() : ( class_exists( 'WpSecureOs_License_Manager' ) ? WpSecureOs_License_Manager::is_in_grace_period() : false );
+$maxsafe_is_active    = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_License_Manager::is_active() : ( class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::is_active() : false );
+$maxsafe_in_grace     = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_License_Manager::is_in_grace_period() : ( class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::is_in_grace_period() : false );
 
-$maxsafe_plan_obj     = class_exists( 'MaxSafe_Plan_Entitlements' ) ? MaxSafe_Plan_Entitlements::get_plan( $maxsafe_current_plan ) : ( class_exists( 'WpSecureOs_Plan_Entitlements' ) ? WpSecureOs_Plan_Entitlements::get_plan( $maxsafe_current_plan ) : array( 'name' => 'Free', 'tagline' => '', 'badge_class' => '' ) );
-$maxsafe_site_domain  = class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::get_site_domain() : ( class_exists( 'WpSecureOs_License_Manager' ) ? WpSecureOs_License_Manager::get_site_domain() : home_url() );
+$maxsafe_plan_obj     = class_exists( 'Maxsafe_Plan_Entitlements' ) ? Maxsafe_Plan_Entitlements::get_plan( $maxsafe_current_plan ) : ( class_exists( 'MaxSafe_Plan_Entitlements' ) ? MaxSafe_Plan_Entitlements::get_plan( $maxsafe_current_plan ) : array( 'name' => 'Free', 'tagline' => '', 'badge_class' => '' ) );
+$maxsafe_site_domain  = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_License_Manager::get_site_domain() : ( class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::get_site_domain() : home_url() );
 ?>
 
 <div class="maxsafe-license-container wpsecureos-license-container">
@@ -48,7 +48,6 @@ $maxsafe_site_domain  = class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_Lice
 						<?php
 						if ( function_exists( 'wp_nonce_field' ) ) {
 							wp_nonce_field( 'maxsafe_admin_nonce', 'maxsafe_license_nonce' );
-							wp_nonce_field( 'wpsecureos_admin_nonce', 'wpsecureos_license_nonce' );
 						}
 						?>
 						<label for="maxsafe_license_key" class="license-input-label">

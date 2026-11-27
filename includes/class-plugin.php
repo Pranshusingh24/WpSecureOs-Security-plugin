@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Plugin {
+class Maxsafe_Plugin {
 
 	/**
 	 * Singleton instance.
@@ -56,7 +56,6 @@ class MaxSafe_Plugin {
 		// Admin Notices
 		add_action( 'admin_notices', array( 'MaxSafe_Admin_Notices', 'display_notices' ) );
 		add_action( 'wp_ajax_maxsafe_dismiss_notice', array( 'MaxSafe_Admin_Notices', 'ajax_dismiss_notice' ) );
-		add_action( 'wp_ajax_wpsecureos_dismiss_notice', array( 'MaxSafe_Admin_Notices', 'ajax_dismiss_notice' ) );
 
 		// Asset Enqueuing
 		add_action( 'admin_enqueue_scripts', array( $this, 'enqueue_admin_assets' ) );
@@ -69,15 +68,12 @@ class MaxSafe_Plugin {
 
 		// Interactive Admin AJAX Actions
 		add_action( 'wp_ajax_maxsafe_action', array( $this, 'handle_ajax_action' ) );
-		add_action( 'wp_ajax_wpsecureos_action', array( $this, 'handle_ajax_action' ) );
 
 		// Backup File Download Handler
 		add_action( 'admin_post_maxsafe_download_backup', array( $this, 'handle_download_backup' ) );
-		add_action( 'admin_post_wpsecureos_download_backup', array( $this, 'handle_download_backup' ) );
 
 		// Cron Schedule Handler
 		add_action( 'maxsafe_daily_security_scan', array( 'MaxSafe_Security_Scanner', 'run_scan' ) );
-		add_action( 'wpsecureos_daily_security_scan', array( 'MaxSafe_Security_Scanner', 'run_scan' ) );
 	}
 
 	/**
@@ -102,8 +98,8 @@ class MaxSafe_Plugin {
 	 * @param string $hook_suffix Admin page hook.
 	 */
 	public function enqueue_admin_assets( $hook_suffix ) {
-		// Only enqueue on maxsafe pages (support legacy wpsecureos prefix too)
-		if ( false === strpos( $hook_suffix, 'maxsafe' ) && false === strpos( $hook_suffix, 'wpsecureos' ) ) {
+		// Only enqueue on maxsafe pages
+		if ( false === strpos( $hook_suffix, 'maxsafe' ) ) {
 			return;
 		}
 
@@ -178,17 +174,15 @@ class MaxSafe_Plugin {
 		);
 
 		wp_localize_script( 'maxsafe-admin-js', 'maxsafe_vars', $vars );
-		// Legacy fallback variable
-		wp_localize_script( 'maxsafe-admin-js', 'wpsecureos_vars', $vars );
 	}
 
 	/**
 	 * Central AJAX dispatcher for instant dashboard interactions.
 	 */
 	public function handle_ajax_action() {
-		// Verify either maxsafe or legacy wpsecureos nonce
+		// Verify maxsafe nonce
 		$nonce = isset( $_REQUEST['nonce'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['nonce'] ) ) : '';
-		if ( ! wp_verify_nonce( $nonce, 'maxsafe_admin_nonce' ) && ! wp_verify_nonce( $nonce, 'wpsecureos_admin_nonce' ) ) {
+		if ( ! wp_verify_nonce( $nonce, 'maxsafe_admin_nonce' ) ) {
 			wp_send_json_error( array( 'message' => __( 'Security check failed. Please refresh the page.', 'maxsafe' ) ), 403 );
 		}
 

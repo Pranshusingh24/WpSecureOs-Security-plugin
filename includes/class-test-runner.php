@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-class MaxSafe_Test_Runner {
+class Maxsafe_Test_Runner {
 
 	// Pipeline States
 	const STATE_IDLE              = 'idle';
@@ -66,9 +66,9 @@ class MaxSafe_Test_Runner {
 		}
 
 		// Step 3: Run Pre-Update Smoke & Site Health Test Suite
-		$test_results = class_exists( 'MaxSafe_Smoke_Test_Runner' )
-			? MaxSafe_Smoke_Test_Runner::run_smoke_and_health_suite()
-			: ( class_exists( 'MaxSafe_Visual_Test_Adapter' ) ? MaxSafe_Visual_Test_Adapter::run_smoke_and_health_suite() : array( 'overall_pass' => true ) );
+		$test_results = class_exists( 'Maxsafe_Smoke_Test_Runner' )
+			? Maxsafe_Smoke_Test_Runner::run_smoke_and_health_suite()
+			: ( class_exists( 'MaxSafe_Smoke_Test_Runner' ) ? MaxSafe_Smoke_Test_Runner::run_smoke_and_health_suite() : array( 'overall_pass' => true ) );
 
 		// Step 4: Determine Next State
 		$next_state = ( ! empty( $test_results['overall_pass'] ) ) ? self::STATE_APPROVAL_REQUIRED : self::STATE_FAILED;
@@ -196,9 +196,9 @@ class MaxSafe_Test_Runner {
 		$deploy_status = self::execute_wordpress_update( $payload['component_type'], $payload['slug'] );
 
 		// Run post-deploy verification
-		$post_verify = class_exists( 'MaxSafe_Smoke_Test_Runner' )
-			? MaxSafe_Smoke_Test_Runner::run_smoke_checks()
-			: ( class_exists( 'MaxSafe_Visual_Test_Adapter' ) ? MaxSafe_Visual_Test_Adapter::run_smoke_checks() : array( 'rest_api_functional' => true, 'no_php_fatals' => true ) );
+		$post_verify = class_exists( 'Maxsafe_Smoke_Test_Runner' )
+			? Maxsafe_Smoke_Test_Runner::run_smoke_checks()
+			: ( class_exists( 'MaxSafe_Smoke_Test_Runner' ) ? MaxSafe_Smoke_Test_Runner::run_smoke_checks() : array( 'rest_api_functional' => true, 'no_php_fatals' => true ) );
 
 		$final_state = ( ! empty( $deploy_status['success'] ) && ! empty( $post_verify['rest_api_functional'] ) && ! empty( $post_verify['no_php_fatals'] ) )
 			? self::STATE_COMPLETED
