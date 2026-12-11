@@ -258,6 +258,7 @@ class Maxsafe_Backup_Adapter {
 			if ( empty( $table ) ) {
 				continue;
 			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Reading table DDL for SQL backup export; does not modify database schema.
 			$create_table = $wpdb->get_row( $wpdb->prepare( 'SHOW CREATE TABLE %i', $table ), ARRAY_N );
 			if ( ! empty( $create_table[1] ) ) {
 				$dump .= "DROP TABLE IF EXISTS `{$table}`;\n";
