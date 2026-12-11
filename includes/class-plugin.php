@@ -224,6 +224,10 @@ class Maxsafe_Plugin {
 				$slug    = isset( $_POST['slug'] ) ? sanitize_text_field( wp_unslash( $_POST['slug'] ) ) : '';
 				$version = isset( $_POST['new_version'] ) ? sanitize_text_field( wp_unslash( $_POST['new_version'] ) ) : '';
 
+				if ( ! in_array( $type, array( 'core', 'plugin', 'theme' ), true ) || empty( $slug ) || empty( $version ) ) {
+					wp_send_json_error( array( 'message' => __( 'Invalid update parameters.', 'maxsafe' ) ), 400 );
+				}
+
 				$result = MaxSafe_Test_Runner::start_safe_update_pipeline( $type, $slug, $version );
 				wp_send_json_success( $result );
 				break;
@@ -311,11 +315,18 @@ class Maxsafe_Plugin {
 
 		$file_path  = $backup['file_path'];
 		$upload_dir = wp_upload_dir();
-		$backup_dir = wp_normalize_path( $upload_dir['basedir'] . '/maxsafe-backups' );
-		$real_path  = wp_normalize_path( realpath( $file_path ) );
+		if ( ! empty( $upload_dir['error'] ) || empty( $upload_dir['basedir'] ) ) {
+			wp_die( esc_html__( 'Uploads directory is unavailable.', 'maxsafe' ), 500 );
+		}
 
-		// Security: Prevent directory traversal attack - ensure file is inside the backup directory
-		if ( ! $real_path || strpos( $real_path, $backup_dir ) !== 0 || ! file_exists( $real_path ) ) {
+		$raw_backup_dir  = trailingslashit( $upload_dir['basedir'] ) . 'maxsafe-backups';
+		$real_backup_dir = realpath( $raw_backup_dir );
+		$backup_dir      = trailingslashit( wp_normalize_path( $real_backup_dir ? $real_backup_dir : $raw_backup_dir ) );
+		$real_file       = realpath( $file_path );
+		$real_path       = $real_file ? wp_normalize_path( $real_file ) : false;
+
+		// Security: Prevent directory traversal attack - ensure file is inside the backup directory.
+		if ( ! $real_path || 0 !== strpos( $real_path, $backup_dir ) || ! file_exists( $real_path ) ) {
 			wp_die( esc_html__( 'Invalid backup file path or file does not exist on disk.', 'maxsafe' ), 404 );
 		}
 
@@ -335,7 +346,9 @@ class Maxsafe_Plugin {
 
 		global $wp_filesystem;
 		if ( empty( $wp_filesystem ) ) {
-			require_once ABSPATH . 'wp-admin/includes/file.php';
+			if ( ! function_exists( 'WP_Filesystem' ) ) {
+				require_once ABSPATH . 'wp-admin/includes/file.php';
+			}
 			WP_Filesystem();
 		}
 

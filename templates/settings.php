@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! current_user_can( MaxSafe_Capabilities::CAP_MANAGE_SETTINGS ) && ! current_user_can( 'manage_options' ) ) {
+	wp_die( esc_html__( 'Unauthorized: You do not have permission to manage platform settings.', 'maxsafe' ), 403 );
+}
+
 $maxsafe_settings  = get_option( 'maxsafe_settings', get_option( 'wpsecureos_settings', array() ) );
 $maxsafe_connector = class_exists( 'Maxsafe_Central_Connector' ) ? Maxsafe_Central_Connector::get_status() : ( class_exists( 'MaxSafe_Central_Connector' ) ? MaxSafe_Central_Connector::get_status() : array( 'connected' => false ) );
 

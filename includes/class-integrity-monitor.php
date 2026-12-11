@@ -121,7 +121,7 @@ class Maxsafe_Integrity_Monitor {
 		$missing  = array();
 		$checked  = 0;
 
-		$base_dir = wp_normalize_path( ABSPATH );
+		$base_dir = trailingslashit( wp_normalize_path( ABSPATH ) );
 
 		foreach ( $checksums as $file => $expected_md5 ) {
 			// Skip wp-content files as themes/plugins/languages vary per installation.
@@ -162,8 +162,11 @@ class Maxsafe_Integrity_Monitor {
 	 */
 	public static function scan_uploads_for_executables() {
 		$upload_dir = wp_upload_dir();
-		$base_dir   = $upload_dir['basedir'];
+		if ( ! empty( $upload_dir['error'] ) || empty( $upload_dir['basedir'] ) ) {
+			return array( 'suspicious_files' => array() );
+		}
 
+		$base_dir   = $upload_dir['basedir'];
 		$suspicious = array();
 		if ( ! is_dir( $base_dir ) ) {
 			return array( 'suspicious_files' => array() );
@@ -172,18 +175,35 @@ class Maxsafe_Integrity_Monitor {
 		$extensions = array( 'php', 'phtml', 'php3', 'php4', 'php5', 'php7', 'phps', 'cgi', 'pl', 'py', 'sh' );
 		$files      = self::scan_dir_recursive( $base_dir, $extensions, 200 ); // scan budget: 200 matches
 
-		$norm_abspath = wp_normalize_path( ABSPATH );
-		$norm_base    = wp_normalize_path( $base_dir );
+		$real_abspath   = realpath( ABSPATH );
+		$norm_abspath   = trailingslashit( wp_normalize_path( $real_abspath ? $real_abspath : ABSPATH ) );
+		$real_basedir   = realpath( $base_dir );
+		$upload_basedir = trailingslashit( wp_normalize_path( $real_basedir ? $real_basedir : $base_dir ) );
+		$upload_baseurl = ! empty( $upload_dir['baseurl'] ) ? $upload_dir['baseurl'] : '';
+
+		// Derive uploads label from actual configured baseurl path when uploads resides outside ABSPATH.
+		$uploads_url_path = $upload_baseurl ? wp_parse_url( $upload_baseurl, PHP_URL_PATH ) : '';
+		$uploads_label    = $uploads_url_path ? trim( $uploads_url_path, '/' ) : '';
+		if ( '' === $uploads_label ) {
+			$uploads_label = basename( untrailingslashit( $upload_basedir ) );
+		}
 
 		foreach ( $files as $f ) {
-			$norm_f = wp_normalize_path( $f );
+			$real_f = realpath( $f );
+			$norm_f = wp_normalize_path( $real_f ? $real_f : $f );
+
+			// Prevent path traversal outside the configured uploads directory.
+			if ( 0 !== strpos( $norm_f, $upload_basedir ) ) {
+				continue;
+			}
+
+			$uploads_relative = ltrim( substr( $norm_f, strlen( $upload_basedir ) ), '/' );
 			if ( 0 === strpos( $norm_f, $norm_abspath ) ) {
 				$relative = ltrim( substr( $norm_f, strlen( $norm_abspath ) ), '/' );
-			} elseif ( 0 === strpos( $norm_f, $norm_base ) ) {
-				$relative = 'wp-content/uploads/' . ltrim( substr( $norm_f, strlen( $norm_base ) ), '/' );
 			} else {
-				$relative = basename( $f );
+				$relative = trailingslashit( $uploads_label ) . $uploads_relative;
 			}
+
 			$suspicious[] = array(
 				'path'        => $relative,
 				'size'        => filesize( $f ),

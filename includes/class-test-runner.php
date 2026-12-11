@@ -283,28 +283,44 @@ class Maxsafe_Test_Runner {
 	 * @return array
 	 */
 	private static function execute_wordpress_update( $type, $slug ) {
-		// Include Core Upgrader classes immediately prior to instantiation and execution.
-		require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/misc.php';
+		// Conditionally include Core Upgrader API only when running outside wp-admin upgrader context (e.g. REST/AJAX).
+		if ( ! function_exists( 'WP_Filesystem' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/file.php';
+		}
+		if ( ! class_exists( 'WP_Upgrader' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/class-wp-upgrader.php';
+		}
 
 		$skin = new Automatic_Upgrader_Skin();
 
 		switch ( $type ) {
 			case 'plugin':
-				require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				if ( ! function_exists( 'get_plugins' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/plugin.php';
+				}
+				$plugin_target = $slug;
+				$all_plugins   = get_plugins();
+				if ( ! isset( $all_plugins[ $plugin_target ] ) ) {
+					foreach ( array_keys( $all_plugins ) as $plugin_file ) {
+						if ( dirname( $plugin_file ) === $slug || sanitize_title( $all_plugins[ $plugin_file ]['Name'] ) === $slug ) {
+							$plugin_target = $plugin_file;
+							break;
+						}
+					}
+				}
 				$upgrader = new Plugin_Upgrader( $skin );
-				$result   = $upgrader->upgrade( $slug );
+				$result   = $upgrader->upgrade( $plugin_target );
 				break;
 
 			case 'theme':
-				require_once ABSPATH . 'wp-admin/includes/theme.php';
 				$upgrader = new Theme_Upgrader( $skin );
 				$result   = $upgrader->upgrade( $slug );
 				break;
 
 			case 'core':
-				require_once ABSPATH . 'wp-admin/includes/update.php';
+				if ( ! function_exists( 'get_core_updates' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/update.php';
+				}
 				$updates = get_core_updates();
 				$offer   = ! empty( $updates ) ? $updates[0] : false;
 

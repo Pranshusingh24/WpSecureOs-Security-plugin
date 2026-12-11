@@ -82,7 +82,7 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 	<?php if ( empty( $maxsafe_integrity['suspicious_uploads'] ) ) : ?>
 		<p style="margin:0; font-size:13px; color:#16a34a; display:flex; align-items:center; gap:6px;">
 			<span class="dashicons dashicons-yes-alt"></span>
-			<?php esc_html_e( 'No executable PHP, CGI, or shell scripts found in the public wp-content/uploads/ hierarchy.', 'maxsafe' ); ?>
+			<?php esc_html_e( 'No executable PHP, CGI, or shell scripts found in the configured uploads directory.', 'maxsafe' ); ?>
 		</p>
 	<?php else : ?>
 		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
