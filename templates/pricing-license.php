@@ -9,6 +9,10 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+if ( ! current_user_can( MaxSafe_Capabilities::CAP_MANAGE_SETTINGS ) && ! current_user_can( 'manage_options' ) ) {
+	wp_die( esc_html__( 'Unauthorized: You do not have permission to manage license settings.', 'maxsafe' ), 403 );
+}
+
 $maxsafe_license_data = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_License_Manager::get_license() : ( class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::get_license() : array() );
 $maxsafe_all_plans    = class_exists( 'Maxsafe_Plan_Entitlements' ) ? Maxsafe_Plan_Entitlements::get_all_plans() : ( class_exists( 'MaxSafe_Plan_Entitlements' ) ? MaxSafe_Plan_Entitlements::get_all_plans() : array() );
 $maxsafe_current_plan = isset( $maxsafe_license_data['plan'] ) ? $maxsafe_license_data['plan'] : 'free';

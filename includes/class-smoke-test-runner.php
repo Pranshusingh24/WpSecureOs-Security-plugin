@@ -74,18 +74,43 @@ class Maxsafe_Smoke_Test_Runner {
 	}
 
 	/**
+	 * Determine whether SSL verification should be relaxed for local loopback requests.
+	 *
+	 * @param string $url Target URL.
+	 * @return bool
+	 */
+	private static function should_verify_ssl( $url ) {
+		$target_host = wp_parse_url( $url, PHP_URL_HOST );
+		$site_host   = wp_parse_url( home_url(), PHP_URL_HOST );
+
+		if ( $target_host && $site_host && 0 === strcasecmp( $target_host, $site_host ) ) {
+			return apply_filters( 'https_local_ssl_verify', false );
+		}
+
+		return true;
+	}
+
+	/**
 	 * Perform HTTP status check on a critical URL.
 	 *
 	 * @param string $url URL to test.
 	 * @return array
 	 */
 	public static function check_url_availability( $url ) {
+		if ( ! wp_http_validate_url( $url ) ) {
+			return array(
+				'status_code' => 400,
+				'time_ms'     => 0,
+				'error'       => __( 'Invalid URL provided for availability check.', 'maxsafe' ),
+			);
+		}
+
 		$start = microtime( true );
 		$resp  = wp_remote_get(
 			$url,
 			array(
 				'timeout'     => 10,
-				'sslverify'   => false,
+				'sslverify'   => self::should_verify_ssl( $url ),
 				'redirection' => 3,
 				'user-agent'  => 'MaxSafe-HealthMonitor/' . MAXSAFE_VERSION . '; ' . home_url(),
 			)
@@ -120,7 +145,7 @@ class Maxsafe_Smoke_Test_Runner {
 			$rest_url,
 			array(
 				'timeout'    => 5,
-				'sslverify'  => false,
+				'sslverify'  => self::should_verify_ssl( $rest_url ),
 				'user-agent' => 'MaxSafe-HealthMonitor/' . MAXSAFE_VERSION,
 			)
 		);
@@ -134,7 +159,9 @@ class Maxsafe_Smoke_Test_Runner {
 
 		if ( $error_log_path && file_exists( $error_log_path ) && is_readable( $error_log_path ) ) {
 			$log_status    = 'readable';
-			$recent_errors = file_get_contents( $error_log_path, false, null, -4096 );
+			$log_size      = filesize( $error_log_path );
+			$offset        = ( false !== $log_size && $log_size > 4096 ) ? ( $log_size - 4096 ) : 0;
+			$recent_errors = file_get_contents( $error_log_path, false, null, $offset, 4096 );
 			if ( false !== $recent_errors ) {
 				if ( false !== stripos( $recent_errors, 'Fatal error' )
 					|| false !== stripos( $recent_errors, 'Parse error' )

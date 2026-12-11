@@ -11,6 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $maxsafe_backups       = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Backup_Adapter::get_all_backups() : ( class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_all_backups() : array() );
 $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Backup_Adapter::get_latest_verified_backup() : ( class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_latest_verified_backup() : false );
+
+$maxsafe_upload_dir      = wp_upload_dir();
+$maxsafe_backup_display  = '';
+if ( empty( $maxsafe_upload_dir['error'] ) && ! empty( $maxsafe_upload_dir['basedir'] ) ) {
+	$maxsafe_backup_full   = trailingslashit( wp_normalize_path( $maxsafe_upload_dir['basedir'] ) ) . 'maxsafe-backups/';
+	$maxsafe_norm_abspath  = trailingslashit( wp_normalize_path( ABSPATH ) );
+	$maxsafe_backup_display = ( 0 === strpos( $maxsafe_backup_full, $maxsafe_norm_abspath ) )
+		? ltrim( substr( $maxsafe_backup_full, strlen( $maxsafe_norm_abspath ) ), '/' )
+		: $maxsafe_backup_full;
+} else {
+	$maxsafe_backup_display = 'maxsafe-backups/';
+}
 ?>
 
 <!-- Verified Backups Overview -->
@@ -27,7 +39,7 @@ $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Back
 			<p style="margin:8px 0 0 0; font-size:12px; color:#475569; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
 				<span class="dashicons dashicons-category" style="font-size:16px; width:16px; height:16px; color:#0ea5e9;"></span>
 				<strong><?php esc_html_e( 'Server Storage Directory:', 'maxsafe' ); ?></strong>
-				<code style="font-family:var(--safe-font-mono); font-size:11px; color:#0284c7; background:#e0f2fe; padding:2px 8px; border-radius:4px; border:1px solid #bae6fd;">wp-content/uploads/maxsafe-backups/</code>
+				<code style="font-family:var(--safe-font-mono); font-size:11px; color:#0284c7; background:#e0f2fe; padding:2px 8px; border-radius:4px; border:1px solid #bae6fd;"><?php echo esc_html( $maxsafe_backup_display ); ?></code>
 			</p>
 		</div>
 		<div>

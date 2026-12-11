@@ -19,14 +19,30 @@ class Maxsafe_Backup_Adapter {
 	 */
 	public static function create_backup( $backup_type = 'full' ) {
 		$upload_dir = wp_upload_dir();
-		$backup_dir = $upload_dir['basedir'] . '/maxsafe-backups';
+		if ( ! empty( $upload_dir['error'] ) || empty( $upload_dir['basedir'] ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Uploads directory is unavailable for backup storage.', 'maxsafe' ),
+			);
+		}
+
+		$backup_dir = trailingslashit( wp_normalize_path( $upload_dir['basedir'] ) ) . 'maxsafe-backups';
 
 		if ( ! file_exists( $backup_dir ) ) {
 			wp_mkdir_p( $backup_dir );
-			// Add .htaccess and index.php to protect directory
+			// Add .htaccess and index.php to protect directory.
 			if ( file_exists( $backup_dir ) ) {
-				@file_put_contents( $backup_dir . '/.htaccess', "Deny from all\n" );
-				@file_put_contents( $backup_dir . '/index.php', "<?php // Silence is golden.\n" );
+				global $wp_filesystem;
+				if ( empty( $wp_filesystem ) ) {
+					if ( ! function_exists( 'WP_Filesystem' ) ) {
+						require_once ABSPATH . 'wp-admin/includes/file.php';
+					}
+					WP_Filesystem();
+				}
+				if ( ! empty( $wp_filesystem ) ) {
+					$wp_filesystem->put_contents( $backup_dir . '/.htaccess', "Deny from all\n", FS_CHMOD_FILE );
+					$wp_filesystem->put_contents( $backup_dir . '/index.php', "<?php // Silence is golden.\n", FS_CHMOD_FILE );
+				}
 			}
 		}
 
@@ -220,25 +236,29 @@ class Maxsafe_Backup_Adapter {
 		$dump .= "-- Generated: " . current_time( 'mysql' ) . "\n\n";
 		$dump .= "SET FOREIGN_KEY_CHECKS=0;\n\n";
 
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		$tables = $wpdb->get_col( "SHOW TABLES LIKE '{$wpdb->prefix}%'" );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$tables = $wpdb->get_col(
+			$wpdb->prepare( 'SHOW TABLES LIKE %s', $wpdb->esc_like( $wpdb->prefix ) . '%' )
+		);
 		foreach ( $tables as $table ) {
 			$table = preg_replace( '/[^a-zA-Z0-9_]/', '', $table );
 			if ( empty( $table ) ) {
 				continue;
 			}
-			$create_table = $wpdb->get_row( "SHOW CREATE TABLE `{$table}`", ARRAY_N );
+			$create_table = $wpdb->get_row( $wpdb->prepare( 'SHOW CREATE TABLE %i', $table ), ARRAY_N );
 			if ( ! empty( $create_table[1] ) ) {
 				$dump .= "DROP TABLE IF EXISTS `{$table}`;\n";
 				$dump .= $create_table[1] . ";\n\n";
 			}
 
 			// Export schema & sample critical rows
-			$rows = $wpdb->get_results( "SELECT * FROM `{$table}` LIMIT 500", ARRAY_A );
+			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i LIMIT 500', $table ), ARRAY_A );
 			if ( ! empty( $rows ) ) {
 				foreach ( $rows as $row ) {
-					$escaped_values = array_map( function( $v ) use ( $wpdb ) {
-						if ( null === $v ) return 'NULL';
+					$escaped_values = array_map( function( $v ) {
+						if ( null === $v ) {
+							return 'NULL';
+						}
 						return "'" . esc_sql( $v ) . "'";
 					}, $row );
 
@@ -247,7 +267,7 @@ class Maxsafe_Backup_Adapter {
 				$dump .= "\n";
 			}
 		}
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$dump .= "SET FOREIGN_KEY_CHECKS=1;\n";
 		return $dump;

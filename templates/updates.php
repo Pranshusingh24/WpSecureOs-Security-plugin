@@ -9,7 +9,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$maxsafe_updates = MaxSafe_Update_Provider::get_updates_with_assessment();
+$maxsafe_force_check = false;
+if ( isset( $_GET['force_check'], $_GET['_wpnonce'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['force_check'] ) ) ) {
+	if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'maxsafe_force_updates' )
+		&& ( current_user_can( MaxSafe_Capabilities::CAP_PREPARE_UPDATE ) || current_user_can( 'manage_options' ) ) ) {
+		$maxsafe_force_check = true;
+	}
+}
+
+$maxsafe_updates = MaxSafe_Update_Provider::get_updates_with_assessment( $maxsafe_force_check );
 ?>
 
 <div class="maxsafe-panel wpsecureos-panel">

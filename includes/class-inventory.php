@@ -121,7 +121,7 @@ class Maxsafe_Inventory {
 
 		// 5. Server Capabilities & File Permissions
 		$upload_dir       = wp_upload_dir();
-		$uploads_writable = wp_is_writable( $upload_dir['basedir'] );
+		$uploads_writable = ( empty( $upload_dir['error'] ) && ! empty( $upload_dir['basedir'] ) ) ? wp_is_writable( $upload_dir['basedir'] ) : false;
 		$memory_limit     = ini_get( 'memory_limit' );
 		$max_execution    = ini_get( 'max_execution_time' );
 

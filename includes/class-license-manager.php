@@ -63,6 +63,32 @@ class Maxsafe_License_Manager {
 	}
 
 	/**
+	 * Retrieve non-sensitive license status safe for dashboard viewing.
+	 *
+	 * Never exposes license keys, activation tokens, or credentials.
+	 *
+	 * @return array
+	 */
+	public static function get_public_license_status() {
+		$lic = self::get_license();
+
+		return array(
+			'plan'               => $lic['plan'],
+			'plan_name'          => $lic['plan_name'],
+			'status'             => $lic['status'],
+			'has_license_key'    => ! empty( $lic['license_key'] ),
+			'licensed_sites'     => (int) $lic['licensed_sites'],
+			'active_sites_count' => (int) $lic['active_sites_count'],
+			'expires_at'         => $lic['expires_at'],
+			'last_validated'     => $lic['last_validated'],
+			'offline_grace_days' => (int) $lic['offline_grace_days'],
+			'grace_period_until' => $lic['grace_period_until'],
+			'signature_verified' => (bool) $lic['signature_verified'],
+			'entitlements'       => $lic['entitlements'],
+		);
+	}
+
+	/**
 	 * Check if current license is active.
 	 *
 	 * @return bool Always active.
@@ -198,6 +224,9 @@ class Maxsafe_License_Manager {
 			array( 'plan' => $license_record['plan'], 'expires_at' => $license_record['expires_at'] )
 		);
 
+		$safe_data = $license_record;
+		unset( $safe_data['license_key'], $safe_data['activation_token'] );
+
 		return array(
 			'success' => true,
 			'message' => sprintf(
@@ -205,7 +234,7 @@ class Maxsafe_License_Manager {
 				__( 'License activated successfully! You are now running %s.', 'maxsafe' ),
 				$license_record['plan_name']
 			),
-			'data'    => $license_record,
+			'data'    => $safe_data,
 		);
 	}
 
@@ -317,7 +346,9 @@ class Maxsafe_License_Manager {
 				$current['entitlements'] = $data['entitlements'];
 			}
 			update_option( self::OPTION_KEY, $current );
-			return array( 'valid' => true, 'status' => 'active', 'data' => $current );
+			$safe_data = $current;
+			unset( $safe_data['license_key'], $safe_data['activation_token'] );
+			return array( 'valid' => true, 'status' => 'active', 'data' => $safe_data );
 		}
 
 		// Check if server marked expired or revoked

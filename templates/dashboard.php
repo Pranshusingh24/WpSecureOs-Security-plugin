@@ -39,7 +39,11 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 		<div class="maxsafe-kpi-desc wpsecureos-kpi-desc">
 			<?php
 			if ( $maxsafe_critical_vulns > 0 ) {
-				printf( '<strong style="color:#ef4444;">%d Critical CVEs Detected</strong>', (int) $maxsafe_critical_vulns );
+				echo '<strong style="color:#ef4444;">' . sprintf(
+					/* translators: %d: Number of critical CVEs */
+					esc_html__( '%d Critical CVEs Detected', 'maxsafe' ),
+					(int) $maxsafe_critical_vulns
+				) . '</strong>';
 			} elseif ( $maxsafe_total_vulns > 0 ) {
 				esc_html_e( 'Known advisories matching inventory', 'maxsafe' );
 			} else {
@@ -229,7 +233,19 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 			<div style="display:flex; justify-content:space-between; align-items:center;">
 				<span style="font-size:13px; font-weight:500;"><?php esc_html_e( 'Uploads Directory Execution', 'maxsafe' ); ?></span>
 				<span class="safe-badge <?php echo empty( $maxsafe_integrity['suspicious_uploads'] ) ? 'badge-clean' : 'badge-critical'; ?>">
-					<?php echo empty( $maxsafe_integrity['suspicious_uploads'] ) ? 'CLEAN (0 Scripts)' : count( $maxsafe_integrity['suspicious_uploads'] ) . ' SIGNALS'; ?>
+					<?php
+					if ( empty( $maxsafe_integrity['suspicious_uploads'] ) ) {
+						esc_html_e( 'CLEAN (0 Scripts)', 'maxsafe' );
+					} else {
+						echo esc_html(
+							sprintf(
+								/* translators: %d: Number of suspicious upload signals */
+								__( '%d SIGNALS', 'maxsafe' ),
+								count( $maxsafe_integrity['suspicious_uploads'] )
+							)
+						);
+					}
+					?>
 				</span>
 			</div>
 		</div>

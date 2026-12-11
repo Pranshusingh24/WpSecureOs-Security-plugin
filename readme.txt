@@ -20,31 +20,37 @@ Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Re
 ### Key Features:
 * **Explainable Update Risk Assessment:** Replaces black-box percentages with distinct Security Urgency (Routine, Important, Critical) and Deployment Confidence (Low, Moderate, High, Unknown) based on verifiable evidence.
 * **Continuous Security Validation:** Official WordPress core file checksum verification via api.wordpress.org, unauthorized executable script detection in uploads, and hardening configuration review.
-* **Vulnerability Intelligence Feed:** Built-in provider-agnostic vulnerability scanning for WordPress core, plugins, and themes.
+* **Built-In Vulnerability Checks:** Checks WordPress core and installed plugins against a built-in local CVE advisory dataset (offline, without external threat-cloud synchronization).
 * **Verified Backups & Rollback Runbook:** Tests archive readability and SHA-256 integrity before declaring a backup verified. Documents exact point-in-time recovery steps.
 * **Pre-Update Health & Smoke Test Pipeline:** Automated verification pipeline: preflight environmental checks (disk space >= 50MB, memory limits) → verified pre-update backup → automated technical smoke tests (REST API status, PHP error log inspection, HTTP availability) → admin approval gate → native WordPress upgrader execution → post-deploy verification.
 * **Native WordPress Upgrader Integration:** Safely triggers core `Plugin_Upgrader`, `Theme_Upgrader`, and `Core_Upgrader` with automatic skin error capture and live status verification.
-* **Hosting-Honest PHP Runtime Advisor:** Identifies PHP lifecycle status (PHP 8.0, 8.1, 8.2, 8.3, 8.4) and provides hosting-specific execution runbooks for cPanel, Plesk, Cloudways, Kinsta, and WP Engine.
-* **Dual Authorization Architecture:** Every privileged action requires both explicit WordPress capabilities (7 custom roles) and CSRF nonce protection.
+* **Hosting-Honest PHP Runtime Advisor:** Identifies PHP lifecycle status (PHP 8.0, 8.1, 8.2, 8.3, 8.4) and provides hosting-specific execution runbooks for cPanel / WHM, Cloudways, Kinsta, and WP Engine.
+* **Dual Authorization Architecture:** Every privileged action requires both explicit WordPress capabilities (7 custom capabilities) and CSRF nonce protection.
 * **Zero External Fonts or Tracking:** 100% native system font stacks (`-apple-system`, `BlinkMacSystemFont`, `Segoe UI`, `ui-monospace`) with zero external CDNs, Google Fonts, or tracking scripts for strict privacy and GDPR compliance.
 
 == External Services ==
 
-MaxSafe connects to the following external services to deliver core security validation and optional updates:
+MaxSafe communicates with external or configured URLs only in the specific cases documented below:
 
 1. WordPress.org Core Checksums API
 * **Service URL:** `https://api.wordpress.org/core/checksums/1.0/`
 * **Purpose:** Verifies that official WordPress core files have not been modified, corrupted, or injected with unauthorized scripts.
-* **Data Transmitted:** Current WordPress version number, locale, and site URL in standard User-Agent headers. No personal user data or credentials are transmitted.
-* **When Transmitted:** Triggered only when an administrator executes a File Integrity scan from the Security screen or during scheduled daily integrity verification.
+* **Data Transmitted:** Current WordPress version number, site locale, and site URL (`home_url`) in the `User-Agent` header. No personal user data or credentials are transmitted.
+* **When Transmitted:** Triggered when an administrator views the Overview or Security & Integrity screens, or triggers a Security Scan, and the 24-hour checksums transient cache (`maxsafe_core_checksums`) is empty or expired.
 * **Terms & Privacy Policy:** [WordPress.org Privacy Policy](https://wordpress.org/about/privacy/)
 
-2. MaxSafe Licensing & Threat Cloud
-* **Service URL:** `https://api.maxsafe.io` (or user-configured licensing endpoint)
-* **Purpose:** Validates optional customer license activation keys and synchronizes updated vulnerability threat definitions.
-* **Data Transmitted:** Site URL, active plugin version, and administrator-supplied license key string.
-* **When Transmitted:** Only upon explicit administrator action when entering a license key on the License screen or clicking "Check for New Releases".
-* **Terms & Privacy Policy:** [MaxSafe Privacy Policy](https://maxsafe-plugin.netlify.app/)
+2. MaxSafe Licensing API (Optional)
+* **Service URL:** `https://api.maxsafe.io` (or custom endpoint configured via `MAXSAFE_LICENSING_SERVER_URL` or `maxsafe_licensing_server_url`)
+* **Purpose:** Optional license key activation, validation, and deactivation. All MaxSafe features are 100% unlocked and free without entering a license key. This service is not used for vulnerability threat-feed synchronization or update checks.
+* **Data Transmitted:** Site domain, site URL (`home_url`), active plugin version, administrator-supplied license key, and (when validating or deactivating) the stored activation token.
+* **When Transmitted:** Only when an administrator explicitly submits a license key action (Activate Key, Sync Status, or Deactivate) on the License screen or via authenticated REST API (`/license/activate`, `/license/deactivate`).
+* **Service Homepage:** [MaxSafe Plugin Website](https://maxsafe-plugin.netlify.app/) (Note: no separate Terms of Service or Privacy Policy URL for `api.maxsafe.io` is bundled or verified; no data is transmitted to this endpoint unless an administrator explicitly enters and submits a license key.)
+
+3. Site Health & Critical URL Smoke Checks
+* **Service URLs:** Your site's own WordPress REST API (`wp/v2/`), login URL (`wp_login_url()`), and any administrator-configured Critical Test URLs in MaxSafe Settings (defaulting to your site homepage and login page).
+* **Purpose:** Verifies HTTP response status and latency before and after updates.
+* **Data Transmitted:** Standard HTTP GET requests (`User-Agent: MaxSafe-HealthMonitor/{version}; {home_url}`). No credentials or personal data are transmitted.
+* **When Transmitted:** When an administrator opens the Health & Smoke Tests screen or runs the Safe Update Pipeline.
 
 == Installation ==
 
@@ -70,9 +76,9 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 == Screenshots ==
 
 1. Overview Dashboard — Unified telemetry displaying real-time security posture, core checksum verification status, pending updates risk signals, and runtime health.
-2. License & Subscription Telemetry — Cryptographic license activation, site quota management, and plan tiers.
-3. Security & File Integrity — Official WordPress core checksums validation against api.wordpress.org signatures and uploads directory executable script detection.
-4. Platform Settings & Integrations — Threat intelligence feed configuration, critical test URL benchmarks, and fleet central control plane pairing.
+2. License & Subscription Telemetry — Optional license key management and feature access telemetry.
+3. Security & File Integrity — Official WordPress core checksums validation against api.wordpress.org signatures, uploads directory executable script detection, and local core/plugin CVE checks.
+4. Platform Settings & Integrations — Critical test URL benchmarks, backup retention policies, login rate-limit configuration, and local central control plane pairing settings.
 5. Pre-Update Health & Automated Smoke Tests — Environmental preflight benchmarks (disk space, PHP memory, latest backup) and automated technical smoke tests (REST API, PHP error log, login endpoint, latency).
 6. Explainable Update Risk Assessment — Multi-factor risk engine showing Security Urgency, Deployment Confidence, granular risk factors, and guided safe deployment workflows.
 
@@ -81,10 +87,12 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 = 1.2.1 =
 * WordPress.org Plugin Review & PCP Compliance:
   * Removed remote Google Fonts enqueuing in favor of high-performance native system font stacks.
-  * Upgraded bundled DataTables library to official stable DataTables v2.2.2 and Responsive v3.0.4.
-  * Refactored update pipeline to execute native WordPress Core Upgrader API (Plugin_Upgrader, Theme_Upgrader, Core_Upgrader).
+  * Upgraded bundled DataTables library to official stable DataTables v3.1.6 and Responsive v4.1.1.
+  * Refactored update pipeline to execute native WordPress Core Upgrader API (Plugin_Upgrader, Theme_Upgrader, Core_Upgrader) with conditional core includes.
   * Replaced simulated test stubs with genuine Pre-Update Health & Smoke Test Runner (REST API checks, PHP error log auditing, HTTP response latency).
-  * Added explicit External Services disclosures for WordPress.org Core Checksums API and licensing endpoints.
+  * Restricted REST API `/license` dashboard-view response to non-sensitive status fields only.
+  * Updated uploads directory executable scanner to resolve custom upload directories via `wp_upload_dir()` without hard-coded `wp-content/uploads` assumptions.
+  * Added explicit External Services disclosures for WordPress.org Core Checksums API, optional licensing API, and smoke check URLs.
   * Updated contributor profile username to pranshusingh73baghel.
   * Stripped all UTF-8 Byte Order Marks (BOM) and normalized mixed line endings.
   * Resolved direct database query PHPCS sniffs and prefixed all template global variables.
@@ -126,4 +134,4 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 == Upgrade Notice ==
 
 = 1.2.1 =
-WordPress.org Directory & Plugin Check (PCP) Compliance Release: DataTables v2.2.2 upgrade, native core upgrader integration, Pre-Update Health & Smoke Testing, and enhanced privacy compliance with zero remote fonts. Recommended update for all installations.
+WordPress.org Directory & Plugin Check (PCP) Compliance Release: DataTables v3.1.6 upgrade, native core upgrader integration, Pre-Update Health & Smoke Testing, REST security hardening, and enhanced privacy compliance with zero remote fonts. Recommended update for all installations.
