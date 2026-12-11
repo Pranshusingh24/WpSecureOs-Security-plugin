@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.2.1-624cff.svg?style=flat-square" alt="Version 1.2.1" />
+  <img src="https://img.shields.io/badge/Version-1.2.2-624cff.svg?style=flat-square" alt="Version 1.2.2" />
   <img src="https://img.shields.io/badge/WordPress-6.2%20--%207.1-0ea5e9.svg?style=flat-square" alt="WordPress 6.2 - 7.1" />
   <img src="https://img.shields.io/badge/PHP-7.4%20|%208.0%20|%208.1%20|%208.2%20|%208.3%20|%208.4-10b981.svg?style=flat-square" alt="PHP 7.4+" />
   <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-purple.svg?style=flat-square" alt="License GPL-2.0-or-later" />

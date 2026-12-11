@@ -66,9 +66,7 @@ class Maxsafe_Test_Runner {
 		}
 
 		// Step 3: Run Pre-Update Smoke & Site Health Test Suite
-		$test_results = class_exists( 'Maxsafe_Smoke_Test_Runner' )
-			? Maxsafe_Smoke_Test_Runner::run_smoke_and_health_suite()
-			: ( class_exists( 'MaxSafe_Smoke_Test_Runner' ) ? MaxSafe_Smoke_Test_Runner::run_smoke_and_health_suite() : array( 'overall_pass' => true ) );
+		$test_results = MaxSafe_Smoke_Test_Runner::run_smoke_and_health_suite();
 
 		// Step 4: Determine Next State
 		$next_state = ( ! empty( $test_results['overall_pass'] ) ) ? self::STATE_APPROVAL_REQUIRED : self::STATE_FAILED;
@@ -158,9 +156,10 @@ class Maxsafe_Test_Runner {
 	 * Administrator approval for production deployment.
 	 *
 	 * @param string $idempotency_key Job token.
+	 * @param bool   $allow_override  Whether emergency override allows deploying a failed pre-check job.
 	 * @return array
 	 */
-	public static function approve_and_deploy_production( $idempotency_key ) {
+	public static function approve_and_deploy_production( $idempotency_key, $allow_override = false ) {
 		if ( ! current_user_can( MaxSafe_Capabilities::CAP_APPROVE_PRODUCTION ) && ! current_user_can( 'manage_options' ) ) {
 			return array(
 				'success' => false,
@@ -183,7 +182,11 @@ class Maxsafe_Test_Runner {
 			);
 		}
 
-		if ( self::STATE_APPROVAL_REQUIRED !== $job['status'] ) {
+		$allowed_states = $allow_override
+			? array( self::STATE_APPROVAL_REQUIRED, self::STATE_FAILED )
+			: array( self::STATE_APPROVAL_REQUIRED );
+
+		if ( ! in_array( $job['status'], $allowed_states, true ) ) {
 			return array(
 				'success' => false,
 				/* translators: %s: Pipeline job state */
@@ -196,9 +199,7 @@ class Maxsafe_Test_Runner {
 		$deploy_status = self::execute_wordpress_update( $payload['component_type'], $payload['slug'] );
 
 		// Run post-deploy verification
-		$post_verify = class_exists( 'Maxsafe_Smoke_Test_Runner' )
-			? Maxsafe_Smoke_Test_Runner::run_smoke_checks()
-			: ( class_exists( 'MaxSafe_Smoke_Test_Runner' ) ? MaxSafe_Smoke_Test_Runner::run_smoke_checks() : array( 'rest_api_functional' => true, 'no_php_fatals' => true ) );
+		$post_verify = MaxSafe_Smoke_Test_Runner::run_smoke_checks();
 
 		$final_state = ( ! empty( $deploy_status['success'] ) && ! empty( $post_verify['rest_api_functional'] ) && ! empty( $post_verify['no_php_fatals'] ) )
 			? self::STATE_COMPLETED
@@ -272,7 +273,7 @@ class Maxsafe_Test_Runner {
 			)
 		);
 
-		return self::approve_and_deploy_production( $idempotency_key );
+		return self::approve_and_deploy_production( $idempotency_key, true );
 	}
 
 	/**
@@ -292,6 +293,9 @@ class Maxsafe_Test_Runner {
 		}
 
 		$skin = new Automatic_Upgrader_Skin();
+
+		// Buffer any stray output from third-party upgrader hooks so JSON responses stay valid.
+		ob_start();
 
 		switch ( $type ) {
 			case 'plugin':
@@ -322,9 +326,18 @@ class Maxsafe_Test_Runner {
 					require_once ABSPATH . 'wp-admin/includes/update.php';
 				}
 				$updates = get_core_updates();
-				$offer   = ! empty( $updates ) ? $updates[0] : false;
+				$offer   = false;
+				if ( is_array( $updates ) ) {
+					foreach ( $updates as $candidate ) {
+						if ( isset( $candidate->response ) && 'upgrade' === $candidate->response ) {
+							$offer = $candidate;
+							break;
+						}
+					}
+				}
 
 				if ( ! $offer ) {
+					ob_end_clean();
 					return array(
 						'success' => false,
 						'message' => __( 'No WordPress core update offer available.', 'maxsafe' ),
@@ -336,6 +349,7 @@ class Maxsafe_Test_Runner {
 				break;
 
 			default:
+				ob_end_clean();
 				return array(
 					'success' => false,
 					'message' => sprintf(
@@ -345,6 +359,8 @@ class Maxsafe_Test_Runner {
 					),
 				);
 		}
+
+		ob_end_clean();
 
 		// Check for upgrader skin errors.
 		$skin_errors = $skin->get_errors();

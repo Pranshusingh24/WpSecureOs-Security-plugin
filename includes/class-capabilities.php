@@ -33,7 +33,7 @@ class Maxsafe_Capabilities {
 			self::CAP_VIEW_SECURITY      => __( 'View security signals, CVEs, and file integrity', 'maxsafe' ),
 			self::CAP_MANAGE_SETTINGS    => __( 'Configure MaxSafe settings and integrations', 'maxsafe' ),
 			self::CAP_RUN_SCAN           => __( 'Trigger security and inventory scans', 'maxsafe' ),
-			self::CAP_PREPARE_UPDATE     => __( 'Create backups, staging clones, and run smoke tests', 'maxsafe' ),
+			self::CAP_PREPARE_UPDATE     => __( 'Create backups and run pre-update health and smoke tests', 'maxsafe' ),
 			self::CAP_APPROVE_PRODUCTION => __( 'Approve production deployment and emergency overrides', 'maxsafe' ),
 			self::CAP_MANAGE_RECOVERY    => __( 'Execute recovery runbooks and rollback operations', 'maxsafe' ),
 		);
@@ -49,7 +49,9 @@ class Maxsafe_Capabilities {
 		}
 
 		foreach ( array_keys( self::get_all_capabilities() ) as $cap ) {
-			$admin->add_cap( $cap );
+			if ( ! $admin->has_cap( $cap ) ) {
+				$admin->add_cap( $cap );
+			}
 		}
 	}
 

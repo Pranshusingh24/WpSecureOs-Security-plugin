@@ -162,13 +162,18 @@ class Maxsafe_Event_Logger {
 	 */
 	public static function get_client_ip() {
 		$ip = '';
-		if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$parts = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
-			$ip    = trim( $parts[0] );
-		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
+		if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
 			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+		}
+
+		// Only consult proxy headers if explicitly enabled by site configuration.
+		if ( apply_filters( 'maxsafe_trust_proxy_headers', false ) ) {
+			if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+				$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
+			} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+				$parts = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
+				$ip    = trim( $parts[0] );
+			}
 		}
 
 		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '127.0.0.1';
@@ -186,7 +191,7 @@ class Maxsafe_Event_Logger {
 		$clean = array();
 
 		foreach ( $data as $k => $v ) {
-			$lower_k = strtolower( $k );
+			$lower_k      = strtolower( (string) $k );
 			$is_sensitive = false;
 			foreach ( $sensitive_keys as $s ) {
 				if ( false !== strpos( $lower_k, $s ) ) {
@@ -216,6 +221,9 @@ class Maxsafe_Event_Logger {
 		if ( empty( $settings ) ) {
 			$settings = get_option( 'wpsecureos_settings', array() );
 		}
+		if ( isset( $settings['enable_login_audit'] ) && empty( $settings['enable_login_audit'] ) ) {
+			return;
+		}
 		$limit    = isset( $settings['rate_limit_login_attempts'] ) ? (int) $settings['rate_limit_login_attempts'] : 5;
 		$lockout  = isset( $settings['rate_limit_lockout_minutes'] ) ? (int) $settings['rate_limit_lockout_minutes'] : 15;
 
@@ -240,6 +248,9 @@ class Maxsafe_Event_Logger {
 		$settings = get_option( 'maxsafe_settings', array() );
 		if ( empty( $settings ) ) {
 			$settings = get_option( 'wpsecureos_settings', array() );
+		}
+		if ( isset( $settings['enable_login_audit'] ) && empty( $settings['enable_login_audit'] ) ) {
+			return false;
 		}
 		$limit    = isset( $settings['rate_limit_login_attempts'] ) ? (int) $settings['rate_limit_login_attempts'] : 5;
 		$fails    = (int) get_transient( 'maxsafe_login_fails_' . md5( $ip ) );

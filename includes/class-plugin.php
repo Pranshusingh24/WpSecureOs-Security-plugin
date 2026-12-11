@@ -87,7 +87,7 @@ class Maxsafe_Plugin {
 			update_option( 'maxsafe_db_version', MAXSAFE_VERSION );
 		}
 
-		if ( current_user_can( 'manage_options' ) ) {
+		if ( current_user_can( 'manage_options' ) && ! current_user_can( MaxSafe_Capabilities::CAP_VIEW_DASHBOARD ) ) {
 			MaxSafe_Capabilities::register_capabilities();
 		}
 	}
@@ -164,12 +164,12 @@ class Maxsafe_Plugin {
 			'strings'    => array(
 				'scanning'            => __( 'Executing continuous offensive validation scan...', 'maxsafe' ),
 				'scan_complete'       => __( 'Scan completed successfully.', 'maxsafe' ),
-				'creating_backup'     => __( 'Creating and verifying full-site archive...', 'maxsafe' ),
+				'creating_backup'     => __( 'Creating and verifying database backup archive...', 'maxsafe' ),
 				'backup_verified'     => __( 'Backup archive verified and SHA-256 hash calculated.', 'maxsafe' ),
 				'starting_pipeline'   => __( 'Initiating Safe Update Pipeline state machine...', 'maxsafe' ),
 				'approving_deploy'    => __( 'Authorizing production deployment...', 'maxsafe' ),
 				'action_failed'       => __( 'Operation failed. Check security logs for details.', 'maxsafe' ),
-				'confirm_override'    => __( 'WARNING: Emergency override bypasses staging smoke tests! You must provide a documented operational rationale. Proceed?', 'maxsafe' ),
+				'confirm_override'    => __( 'WARNING: Emergency override bypasses pre-update health and smoke tests! You must provide a documented operational rationale. Proceed?', 'maxsafe' ),
 			),
 		);
 
@@ -294,7 +294,7 @@ class Maxsafe_Plugin {
 	 * Secure backup archive download handler for administrators.
 	 */
 	public function handle_download_backup() {
-		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( MaxSafe_Capabilities::CAP_VIEW_DASHBOARD ) ) {
+		if ( ! current_user_can( 'manage_options' ) && ! current_user_can( MaxSafe_Capabilities::CAP_MANAGE_RECOVERY ) ) {
 			wp_die( esc_html__( 'Unauthorized: You do not have permission to download backup archives.', 'maxsafe' ), 403 );
 		}
 
@@ -350,6 +350,10 @@ class Maxsafe_Plugin {
 				require_once ABSPATH . 'wp-admin/includes/file.php';
 			}
 			WP_Filesystem();
+		}
+
+		if ( empty( $wp_filesystem ) ) {
+			wp_die( esc_html__( 'Filesystem is unavailable to read the backup archive.', 'maxsafe' ), 500 );
 		}
 
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped

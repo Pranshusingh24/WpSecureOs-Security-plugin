@@ -86,7 +86,7 @@ class Maxsafe_Risk_Assessor {
 					count( $known_cves )
 				);
 			}
-			$evidence_sources[] = __( 'Vulnerability Intelligence Feed', 'maxsafe' );
+			$evidence_sources[] = __( 'Local CVE Advisory Dataset', 'maxsafe' );
 		}
 
 		// 3. PHP Runtime Compatibility Check
@@ -115,7 +115,7 @@ class Maxsafe_Risk_Assessor {
 		// 4. Critical Business Path: WooCommerce check
 		$has_woocommerce = ! empty( $context['has_woocommerce'] );
 		if ( $has_woocommerce && ( 'woocommerce' === $slug || $is_active ) ) {
-			$reasons[] = __( 'Critical e-commerce path detected. Checkout funnel must be validated in staging prior to production deploy.', 'maxsafe' );
+			$reasons[] = __( 'Critical e-commerce path detected. Run pre-update health and smoke checks before production deploy.', 'maxsafe' );
 			$evidence_sources[] = __( 'Site Inventory: WooCommerce Active', 'maxsafe' );
 		}
 
@@ -133,24 +133,24 @@ class Maxsafe_Risk_Assessor {
 			$evidence_sources[] = __( 'MaxSafe Backup Adapter', 'maxsafe' );
 		}
 
-		// 6. Staging & Visual Test Status
+		// 6. Pre-Update Health & Smoke Test Status
 		$staging_tested = ! empty( $context['staging_tests_passed'] );
 		$staging_failed = ! empty( $context['staging_tests_failed'] );
 
 		if ( $staging_failed ) {
 			$confidence = self::CONFIDENCE_LOW;
-			$reasons[]  = __( 'STAGING REGRESSION DETECTED: Automated smoke tests or visual regression failed on staging snapshot.', 'maxsafe' );
-			$evidence_sources[] = __( 'MaxSafe Staging Test Runner', 'maxsafe' );
+			$reasons[]  = __( 'HEALTH CHECK FAILURE: Automated pre-update smoke tests or URL availability checks failed.', 'maxsafe' );
+			$evidence_sources[] = __( 'MaxSafe Smoke Test Runner', 'maxsafe' );
 		} elseif ( $staging_tested ) {
 			$confidence = self::CONFIDENCE_HIGH;
-			$reasons[]  = __( 'Staging smoke tests passed and visual regression thresholds validated successfully.', 'maxsafe' );
-			$evidence_sources[] = __( 'MaxSafe Staging Test Runner', 'maxsafe' );
+			$reasons[]  = __( 'Pre-update site health checks, REST API probe, and critical URL availability passed.', 'maxsafe' );
+			$evidence_sources[] = __( 'MaxSafe Smoke Test Runner', 'maxsafe' );
 		} else {
-			// No staging test executed yet
+			// No health check executed yet
 			if ( self::CONFIDENCE_LOW !== $confidence ) {
 				$confidence = ( 'major' === $version_diff ) ? self::CONFIDENCE_LOW : self::CONFIDENCE_MODERATE;
 			}
-			$reasons[] = __( 'Staging validation has not yet run for this candidate update version.', 'maxsafe' );
+			$reasons[] = __( 'Pre-update health and smoke verification has not yet run for this candidate update.', 'maxsafe' );
 		}
 
 		// Determine Next Recommended Step
@@ -199,13 +199,13 @@ class Maxsafe_Risk_Assessor {
 	 */
 	private static function determine_next_action( $urgency, $confidence, $backup_hours, $staging_tested ) {
 		if ( null === $backup_hours || $backup_hours > 24 ) {
-			return __( 'Create and verify fresh full-site backup archive.', 'maxsafe' );
+			return __( 'Create and verify fresh database backup archive.', 'maxsafe' );
 		}
 		if ( ! $staging_tested ) {
-			return __( 'Launch Staging Clone and run automated smoke & visual regression tests.', 'maxsafe' );
+			return __( 'Run Safe Deploy pipeline for pre-update backup and automated smoke tests.', 'maxsafe' );
 		}
 		if ( self::CONFIDENCE_LOW === $confidence ) {
-			return __( 'Review staging failure logs and consult plugin changelog before proceeding.', 'maxsafe' );
+			return __( 'Review health check logs and consult plugin changelog before proceeding.', 'maxsafe' );
 		}
 		return __( 'Ready for administrator approval and controlled production deployment.', 'maxsafe' );
 	}

@@ -139,7 +139,7 @@ class Maxsafe_Activator {
 		) {$charset_collate};";
 		dbDelta( $sql_backups );
 
-		update_option( 'maxsafe_db_version', '1.0.0' );
+		update_option( 'maxsafe_db_version', defined( 'MAXSAFE_VERSION' ) ? MAXSAFE_VERSION : '1.2.2' );
 	}
 
 	/**
@@ -151,17 +151,12 @@ class Maxsafe_Activator {
 			$legacy_settings = get_option( 'wpsecureos_settings' );
 			if ( ! empty( $legacy_settings ) && is_array( $legacy_settings ) ) {
 				if ( isset( $legacy_settings['backup_storage_path'] ) && 'wp-content/uploads/wpsecureos-backups' === $legacy_settings['backup_storage_path'] ) {
-					$legacy_settings['backup_storage_path'] = 'wp-content/uploads/maxsafe-backups';
+					$legacy_settings['backup_storage_path'] = 'maxsafe-backups';
 				}
 				update_option( 'maxsafe_settings', $legacy_settings );
 			} else {
 				$defaults = array(
-					'vulnerability_feed_provider' => 'wpscan_compatible',
-					'vulnerability_feed_api_key'  => '',
 					'backup_retention_count'      => 5,
-					'backup_storage_path'         => 'wp-content/uploads/maxsafe-backups',
-					'staging_mode'                => 'simulated_local',
-					'visual_diff_threshold'       => 0.05,
 					'critical_urls'               => array(
 						home_url( '/' ),
 						wp_login_url(),

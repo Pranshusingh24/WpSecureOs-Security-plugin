@@ -30,23 +30,34 @@ class Maxsafe_Backup_Adapter {
 
 		if ( ! file_exists( $backup_dir ) ) {
 			wp_mkdir_p( $backup_dir );
-			// Add .htaccess and index.php to protect directory.
-			if ( file_exists( $backup_dir ) ) {
-				global $wp_filesystem;
-				if ( empty( $wp_filesystem ) ) {
-					if ( ! function_exists( 'WP_Filesystem' ) ) {
-						require_once ABSPATH . 'wp-admin/includes/file.php';
-					}
-					WP_Filesystem();
+		}
+		// Ensure .htaccess, web.config, and index.php protect directory.
+		if ( file_exists( $backup_dir ) ) {
+			global $wp_filesystem;
+			if ( empty( $wp_filesystem ) ) {
+				if ( ! function_exists( 'WP_Filesystem' ) ) {
+					require_once ABSPATH . 'wp-admin/includes/file.php';
 				}
-				if ( ! empty( $wp_filesystem ) ) {
-					$wp_filesystem->put_contents( $backup_dir . '/.htaccess', "Deny from all\n", FS_CHMOD_FILE );
+				WP_Filesystem();
+			}
+			if ( ! empty( $wp_filesystem ) ) {
+				if ( ! file_exists( $backup_dir . '/.htaccess' ) ) {
+					$htaccess  = "<IfModule mod_authz_core.c>\nRequire all denied\n</IfModule>\n";
+					$htaccess .= "<IfModule !mod_authz_core.c>\nOrder deny,allow\nDeny from all\n</IfModule>\n";
+					$wp_filesystem->put_contents( $backup_dir . '/.htaccess', $htaccess, FS_CHMOD_FILE );
+				}
+				if ( ! file_exists( $backup_dir . '/index.php' ) ) {
 					$wp_filesystem->put_contents( $backup_dir . '/index.php', "<?php // Silence is golden.\n", FS_CHMOD_FILE );
+				}
+				if ( ! file_exists( $backup_dir . '/web.config' ) ) {
+					$web_config = "<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n";
+					$wp_filesystem->put_contents( $backup_dir . '/web.config', $web_config, FS_CHMOD_FILE );
 				}
 			}
 		}
 
-		$backup_name = 'backup-' . sanitize_file_name( get_bloginfo( 'name' ) ) . '-' . gmdate( 'Y-m-d-His' ) . '.zip';
+		$entropy     = function_exists( 'wp_generate_password' ) ? wp_generate_password( 12, false, false ) : substr( hash( 'sha256', uniqid( '', true ) ), 0, 12 );
+		$backup_name = 'backup-' . sanitize_file_name( get_bloginfo( 'name' ) ) . '-' . gmdate( 'Y-m-d-His' ) . '-' . $entropy . '.zip';
 		$zip_path    = $backup_dir . '/' . $backup_name;
 
 		$zip = new ZipArchive();
@@ -105,13 +116,15 @@ class Maxsafe_Backup_Adapter {
 				'archive_size'       => $file_size,
 				'checksum_sha256'    => $sha256,
 				'db_included'        => 1,
-				'files_included'     => 1,
+				'files_included'     => 0,
 				'is_verified'        => $verification['is_valid'] ? 1 : 0,
 				'verification_notes' => $verification['notes'],
 				'created_at'         => current_time( 'mysql' ),
 			),
 			array( '%s', '%s', '%d', '%s', '%d', '%d', '%d', '%s', '%s' )
 		);
+
+		self::enforce_retention_policy( $backup_dir );
 
 		MaxSafe_Event_Logger::log_event(
 			'backup_created',
@@ -251,26 +264,78 @@ class Maxsafe_Backup_Adapter {
 				$dump .= $create_table[1] . ";\n\n";
 			}
 
-			// Export schema & sample critical rows
-			$rows = $wpdb->get_results( $wpdb->prepare( 'SELECT * FROM %i LIMIT 500', $table ), ARRAY_A );
-			if ( ! empty( $rows ) ) {
-				foreach ( $rows as $row ) {
-					$escaped_values = array_map( function( $v ) {
-						if ( null === $v ) {
-							return 'NULL';
-						}
-						return "'" . esc_sql( $v ) . "'";
-					}, $row );
+			// Export table rows in chunks to avoid truncating large tables.
+			$chunk_size = 500;
+			$offset     = 0;
+			do {
+				$rows = $wpdb->get_results(
+					$wpdb->prepare( 'SELECT * FROM %i LIMIT %d OFFSET %d', $table, $chunk_size, $offset ),
+					ARRAY_A
+				);
+				if ( ! empty( $rows ) ) {
+					foreach ( $rows as $row ) {
+						$escaped_values = array_map(
+							function ( $v ) use ( $wpdb ) {
+								if ( null === $v ) {
+									return 'NULL';
+								}
+								return "'" . $wpdb->remove_placeholder_escape( esc_sql( (string) $v ) ) . "'";
+							},
+							$row
+						);
 
-					$dump .= "INSERT INTO `{$table}` VALUES (" . implode( ', ', $escaped_values ) . ");\n";
+						$dump .= "INSERT INTO `{$table}` VALUES (" . implode( ', ', $escaped_values ) . ");\n";
+					}
+					$dump .= "\n";
 				}
-				$dump .= "\n";
-			}
+				$row_count = is_array( $rows ) ? count( $rows ) : 0;
+				$offset   += $chunk_size;
+			} while ( $row_count === $chunk_size );
 		}
 		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		$dump .= "SET FOREIGN_KEY_CHECKS=1;\n";
 		return $dump;
+	}
+
+	/**
+	 * Enforce configured backup retention count by pruning oldest archives.
+	 *
+	 * @param string $backup_dir Normalized backup directory path.
+	 */
+	private static function enforce_retention_policy( $backup_dir ) {
+		$settings = get_option( 'maxsafe_settings', array() );
+		if ( empty( $settings ) ) {
+			$settings = get_option( 'wpsecureos_settings', array() );
+		}
+		$retention = isset( $settings['backup_retention_count'] ) ? max( 1, min( 50, (int) $settings['backup_retention_count'] ) ) : 5;
+
+		global $wpdb;
+		$table_name = $wpdb->prefix . 'maxsafe_backups';
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$old_rows = $wpdb->get_results(
+			$wpdb->prepare( 'SELECT id, file_path FROM %i ORDER BY id DESC LIMIT 1000 OFFSET %d', $table_name, $retention ),
+			ARRAY_A
+		);
+
+		if ( empty( $old_rows ) ) {
+			return;
+		}
+
+		$real_dir = realpath( $backup_dir );
+		$safe_dir = trailingslashit( wp_normalize_path( $real_dir ? $real_dir : $backup_dir ) );
+
+		foreach ( $old_rows as $old_row ) {
+			if ( ! empty( $old_row['file_path'] ) ) {
+				$real_file = realpath( $old_row['file_path'] );
+				$norm_file = $real_file ? wp_normalize_path( $real_file ) : false;
+				if ( $norm_file && 0 === strpos( $norm_file, $safe_dir ) && file_exists( $norm_file ) ) {
+					wp_delete_file( $norm_file );
+				}
+			}
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->delete( $table_name, array( 'id' => (int) $old_row['id'] ), array( '%d' ) );
+		}
 	}
 
 	/**

@@ -12,13 +12,32 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Maxsafe_Integrity_Monitor {
 
 	/**
+	 * Retrieve cached integrity snapshot for passive views, running a check only when cache is empty.
+	 *
+	 * @return array
+	 */
+	public static function get_latest_integrity_status() {
+		$cached = get_transient( 'maxsafe_integrity_snapshot' );
+		if ( false !== $cached && is_array( $cached ) ) {
+			return $cached;
+		}
+		return self::run_integrity_check();
+	}
+
+	/**
 	 * Run complete integrity verification.
 	 *
 	 * @return array
 	 */
 	public static function run_integrity_check() {
+		$settings = get_option( 'maxsafe_settings', array() );
+		if ( empty( $settings ) ) {
+			$settings = get_option( 'wpsecureos_settings', array() );
+		}
+		$scan_uploads = ! isset( $settings['enable_uploads_scanner'] ) || ! empty( $settings['enable_uploads_scanner'] );
+
 		$core_check   = self::verify_wordpress_core_checksums();
-		$upload_check = self::scan_uploads_for_executables();
+		$upload_check = $scan_uploads ? self::scan_uploads_for_executables() : array( 'suspicious_files' => array() );
 
 		$summary = array(
 			'checked_at'        => current_time( 'mysql' ),
@@ -64,6 +83,8 @@ class Maxsafe_Integrity_Monitor {
 				$summary
 			);
 		}
+
+		set_transient( 'maxsafe_integrity_snapshot', $summary, 15 * MINUTE_IN_SECONDS );
 
 		return $summary;
 	}

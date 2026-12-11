@@ -40,12 +40,12 @@ Write-Host "[2/4] Syncing assets, trunk, tags, and branches..." -ForegroundColor
 Copy-Item (Join-Path $sourceSvn "assets\*") (Join-Path $WorkingDir "assets") -Recurse -Force
 # Copy trunk
 Copy-Item (Join-Path $sourceSvn "trunk\*") (Join-Path $WorkingDir "trunk") -Recurse -Force
-# Copy tags/1.2.1
-$destTag = Join-Path $WorkingDir "tags\1.2.1"
+# Copy tags/1.2.2
+$destTag = Join-Path $WorkingDir "tags\1.2.2"
 if (-not (Test-Path $destTag)) {
     New-Item -ItemType Directory -Path $destTag -Force | Out-Null
 }
-Copy-Item (Join-Path $sourceSvn "tags\1.2.1\*") $destTag -Recurse -Force
+Copy-Item (Join-Path $sourceSvn "tags\1.2.2\*") $destTag -Recurse -Force
 
 Write-Host "[3/4] Adding new files to Subversion tracking..." -ForegroundColor White
 Push-Location $WorkingDir
@@ -54,7 +54,7 @@ try {
     Write-Host "[4/4] SVN status:" -ForegroundColor White
     svn status
     Write-Host "`nTo commit your changes to WordPress.org, run:" -ForegroundColor Green
-    Write-Host "svn commit -m 'Release 1.1.0: Initial public release with complete visual assets' --username <your-wporg-username>" -ForegroundColor Yellow
+    Write-Host "svn commit -m 'Release 1.2.2: WordPress.org compliance release' --username <your-wporg-username>" -ForegroundColor Yellow
 } finally {
     Pop-Location
 }

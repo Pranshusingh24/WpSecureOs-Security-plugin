@@ -24,10 +24,10 @@ $maxsafe_plan_obj     = class_exists( 'Maxsafe_Plan_Entitlements' ) ? Maxsafe_Pl
 $maxsafe_site_domain  = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_License_Manager::get_site_domain() : ( class_exists( 'MaxSafe_License_Manager' ) ? MaxSafe_License_Manager::get_site_domain() : home_url() );
 ?>
 
-<div class="maxsafe-license-container wpsecureos-license-container">
+<div class="maxsafe-license-container">
 
 	<!-- License Status Hero Banner -->
-	<section class="maxsafe-panel wpsecureos-panel license-hero-panel">
+	<section class="maxsafe-panel license-hero-panel">
 		<div class="license-hero-grid">
 			<div class="license-hero-main">
 				<div class="license-plan-header">
@@ -43,12 +43,12 @@ $maxsafe_site_domain  = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_Lice
 					<?php esc_html_e( 'Full Feature Access (Free Edition)', 'maxsafe' ); ?>
 				</h2>
 				<p class="license-hero-desc">
-					<?php esc_html_e( 'All platform capabilities — including automated staging pipelines, checksum monitoring, verified backups, brute-force rate limiting, vulnerability detection, and audit logs — are 100% free and active.', 'maxsafe' ); ?>
+					<?php esc_html_e( 'All platform capabilities — including pre-update health & smoke test pipelines, checksum monitoring, verified database backups, failed-login tracking, vulnerability detection, and audit logs — are 100% free and active.', 'maxsafe' ); ?>
 				</p>
 
 				<!-- License Key Management Form -->
 				<div class="license-key-box">
-					<form id="maxsafe-license-form" class="wpsecureos-license-form" method="POST" action="">
+					<form id="maxsafe-license-form" method="POST" action="">
 						<?php
 						if ( function_exists( 'wp_nonce_field' ) ) {
 							wp_nonce_field( 'maxsafe_admin_nonce', 'maxsafe_license_nonce' );
@@ -124,7 +124,7 @@ $maxsafe_site_domain  = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_Lice
 				<div class="license-telemetry-row">
 					<span class="telemetry-label"><?php esc_html_e( 'Validation Status', 'maxsafe' ); ?></span>
 					<span class="telemetry-val">
-						<span class="crypto-badge verified">✓ ACTIVE // VERIFIED</span>
+						<span class="crypto-badge verified"><?php esc_html_e( 'ACTIVE // VERIFIED', 'maxsafe' ); ?></span>
 					</span>
 				</div>
 			</div>
@@ -132,7 +132,7 @@ $maxsafe_site_domain  = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_Lice
 	</section>
 
 	<!-- Security & Compliance Guarantees -->
-	<section class="maxsafe-panel wpsecureos-panel compliance-guarantees" style="margin-top: 24px;">
+	<section class="maxsafe-panel compliance-guarantees" style="margin-top: 24px;">
 		<div class="compliance-grid">
 			<div class="compliance-item">
 				<span class="dashicons dashicons-shield"></span>
@@ -145,7 +145,7 @@ $maxsafe_site_domain  = class_exists( 'Maxsafe_License_Manager' ) ? Maxsafe_Lice
 				<span class="dashicons dashicons-lock"></span>
 				<div>
 					<h4><?php esc_html_e( 'Zero Secrets Stored in WordPress', 'maxsafe' ); ?></h4>
-					<p><?php esc_html_e( 'Payment cards, server private keys, and billing secrets are never stored in or transmitted to your WordPress database. All checkouts use secure hosted sessions.', 'maxsafe' ); ?></p>
+					<p><?php esc_html_e( 'Payment cards, server private keys, and billing secrets are never stored in or transmitted to your WordPress database. All features are 100% free and unlocked locally.', 'maxsafe' ); ?></p>
 				</div>
 			</div>
 			<div class="compliance-item">

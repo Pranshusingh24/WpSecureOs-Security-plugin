@@ -26,17 +26,17 @@ foreach ( $maxsafe_vulns as $maxsafe_items ) {
 	}
 }
 
-$maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
+$maxsafe_integrity = MaxSafe_Integrity_Monitor::get_latest_integrity_status();
 ?>
 
 <!-- KPI Stat Cards -->
-<div class="maxsafe-grid wpsecureos-grid">
+<div class="maxsafe-grid">
 
 	<!-- Card 1: Vulnerabilities -->
-	<div class="maxsafe-kpi-card wpsecureos-kpi-card <?php echo ( $maxsafe_critical_vulns > 0 ) ? 'critical' : ( ( $maxsafe_total_vulns > 0 ) ? 'warning' : 'success' ); ?>">
-		<div class="maxsafe-kpi-title wpsecureos-kpi-title"><?php esc_html_e( 'Offensive Validation Signals', 'maxsafe' ); ?></div>
-		<div class="maxsafe-kpi-value wpsecureos-kpi-value"><?php echo (int) $maxsafe_total_vulns; ?></div>
-		<div class="maxsafe-kpi-desc wpsecureos-kpi-desc">
+	<div class="maxsafe-kpi-card <?php echo ( $maxsafe_critical_vulns > 0 ) ? 'critical' : ( ( $maxsafe_total_vulns > 0 ) ? 'warning' : 'success' ); ?>">
+		<div class="maxsafe-kpi-title"><?php esc_html_e( 'Security Advisory Signals', 'maxsafe' ); ?></div>
+		<div class="maxsafe-kpi-value"><?php echo (int) $maxsafe_total_vulns; ?></div>
+		<div class="maxsafe-kpi-desc">
 			<?php
 			if ( $maxsafe_critical_vulns > 0 ) {
 				echo '<strong style="color:#ef4444;">' . sprintf(
@@ -47,19 +47,19 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 			} elseif ( $maxsafe_total_vulns > 0 ) {
 				esc_html_e( 'Known advisories matching inventory', 'maxsafe' );
 			} else {
-				esc_html_e( 'Zero known CVE exposures in active feed', 'maxsafe' );
+				esc_html_e( 'Zero known CVE exposures in active dataset', 'maxsafe' );
 			}
 			?>
 		</div>
 	</div>
 
 	<!-- Card 2: Core Integrity -->
-	<div class="maxsafe-kpi-card wpsecureos-kpi-card <?php echo ( $maxsafe_integrity['is_clean'] ) ? 'success' : 'warning'; ?>">
-		<div class="maxsafe-kpi-title wpsecureos-kpi-title"><?php esc_html_e( 'Core Checksums Status', 'maxsafe' ); ?></div>
-		<div class="maxsafe-kpi-value wpsecureos-kpi-value" style="font-size:22px; text-transform:uppercase;">
+	<div class="maxsafe-kpi-card <?php echo ( $maxsafe_integrity['is_clean'] ) ? 'success' : 'warning'; ?>">
+		<div class="maxsafe-kpi-title"><?php esc_html_e( 'Core Checksums Status', 'maxsafe' ); ?></div>
+		<div class="maxsafe-kpi-value" style="font-size:22px; text-transform:uppercase;">
 			<?php echo esc_html( $maxsafe_integrity['core_status'] ); ?>
 		</div>
-		<div class="maxsafe-kpi-desc wpsecureos-kpi-desc">
+		<div class="maxsafe-kpi-desc">
 			<?php
 			printf(
 				/* translators: 1: Checked files, 2: Modified files */
@@ -72,21 +72,21 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 	</div>
 
 	<!-- Card 3: Pending Updates -->
-	<div class="maxsafe-kpi-card wpsecureos-kpi-card <?php echo ( count( $maxsafe_updates ) > 0 ) ? 'warning' : 'success'; ?>">
-		<div class="maxsafe-kpi-title wpsecureos-kpi-title"><?php esc_html_e( 'Pending Updates Assessed', 'maxsafe' ); ?></div>
-		<div class="maxsafe-kpi-value wpsecureos-kpi-value"><?php echo count( $maxsafe_updates ); ?></div>
-		<div class="maxsafe-kpi-desc wpsecureos-kpi-desc">
+	<div class="maxsafe-kpi-card <?php echo ( count( $maxsafe_updates ) > 0 ) ? 'warning' : 'success'; ?>">
+		<div class="maxsafe-kpi-title"><?php esc_html_e( 'Pending Updates Assessed', 'maxsafe' ); ?></div>
+		<div class="maxsafe-kpi-value"><?php echo count( $maxsafe_updates ); ?></div>
+		<div class="maxsafe-kpi-desc">
 			<?php esc_html_e( 'Explainable risk evaluated with backup gates', 'maxsafe' ); ?>
 		</div>
 	</div>
 
 	<!-- Card 4: Backup Health -->
-	<div class="maxsafe-kpi-card wpsecureos-kpi-card <?php echo ( $maxsafe_latest_backup && $maxsafe_latest_backup['is_verified'] ) ? 'success' : 'critical'; ?>">
-		<div class="maxsafe-kpi-title wpsecureos-kpi-title"><?php esc_html_e( 'Restorable Backup Health', 'maxsafe' ); ?></div>
-		<div class="maxsafe-kpi-value wpsecureos-kpi-value" style="font-size:20px;">
+	<div class="maxsafe-kpi-card <?php echo ( $maxsafe_latest_backup && $maxsafe_latest_backup['is_verified'] ) ? 'success' : 'critical'; ?>">
+		<div class="maxsafe-kpi-title"><?php esc_html_e( 'Restorable Backup Health', 'maxsafe' ); ?></div>
+		<div class="maxsafe-kpi-value" style="font-size:20px;">
 			<?php echo ( $maxsafe_latest_backup && $maxsafe_latest_backup['is_verified'] ) ? esc_html__( 'VERIFIED', 'maxsafe' ) : esc_html__( 'UNVERIFIED', 'maxsafe' ); ?>
 		</div>
-		<div class="maxsafe-kpi-desc wpsecureos-kpi-desc">
+		<div class="maxsafe-kpi-desc">
 			<?php
 			if ( $maxsafe_latest_backup ) {
 				printf(
@@ -104,12 +104,12 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 </div>
 
 <!-- System Posture & Pending Updates Grid -->
-<div class="maxsafe-two-col wpsecureos-two-col">
+<div class="maxsafe-two-col">
 
 	<!-- Left: Pending Candidate Updates & Safe Deployment -->
-	<div class="maxsafe-panel wpsecureos-panel">
-		<div class="maxsafe-panel-header wpsecureos-panel-header">
-			<h3 class="maxsafe-panel-title wpsecureos-panel-title">
+	<div class="maxsafe-panel">
+		<div class="maxsafe-panel-header">
+			<h3 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-shield"></span>
 				<?php esc_html_e( 'Update Risk & Controlled Deployment', 'maxsafe' ); ?>
 			</h3>
@@ -129,8 +129,8 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 				</p>
 			</div>
 		<?php else : ?>
-			<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-				<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-dashboard-updates-table" style="width:100%;">
+			<div class="maxsafe-table-responsive">
+				<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-dashboard-updates-table" style="width:100%;">
 					<thead>
 						<tr>
 							<th data-priority="1"><?php esc_html_e( 'Component', 'maxsafe' ); ?></th>
@@ -188,9 +188,9 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 	</div>
 
 	<!-- Right: Environment Posture & PHP Lifecycle -->
-	<div class="maxsafe-panel wpsecureos-panel">
-		<div class="maxsafe-panel-header wpsecureos-panel-header">
-			<h3 class="maxsafe-panel-title wpsecureos-panel-title">
+	<div class="maxsafe-panel">
+		<div class="maxsafe-panel-header">
+			<h3 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-admin-site-alt3"></span>
 				<?php esc_html_e( 'Runtime Posture', 'maxsafe' ); ?>
 			</h3>
@@ -212,21 +212,21 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::run_integrity_check();
 			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
 				<span style="font-size:13px; font-weight:500;"><?php esc_html_e( 'HTTPS Enforcement', 'maxsafe' ); ?></span>
 				<span class="safe-badge <?php echo $maxsafe_inventory['security_posture']['https'] ? 'badge-clean' : 'badge-critical'; ?>">
-					<?php echo $maxsafe_inventory['security_posture']['https'] ? 'ENABLED' : 'DISABLED'; ?>
+					<?php echo $maxsafe_inventory['security_posture']['https'] ? esc_html__( 'ENABLED', 'maxsafe' ) : esc_html__( 'DISABLED', 'maxsafe' ); ?>
 				</span>
 			</div>
 
 			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
 				<span style="font-size:13px; font-weight:500;"><?php esc_html_e( 'Theme/Plugin File Editor', 'maxsafe' ); ?></span>
 				<span class="safe-badge <?php echo $maxsafe_inventory['security_posture']['disallow_file_edit'] ? 'badge-clean' : 'badge-medium'; ?>">
-					<?php echo $maxsafe_inventory['security_posture']['disallow_file_edit'] ? 'DISALLOWED' : 'ENABLED'; ?>
+					<?php echo $maxsafe_inventory['security_posture']['disallow_file_edit'] ? esc_html__( 'DISALLOWED', 'maxsafe' ) : esc_html__( 'ENABLED', 'maxsafe' ); ?>
 				</span>
 			</div>
 
 			<div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
 				<span style="font-size:13px; font-weight:500;"><?php esc_html_e( 'Debug Display Exposure', 'maxsafe' ); ?></span>
 				<span class="safe-badge <?php echo ! $maxsafe_inventory['security_posture']['debug_display'] ? 'badge-clean' : 'badge-critical'; ?>">
-					<?php echo ! $maxsafe_inventory['security_posture']['debug_display'] ? 'PROTECTED' : 'EXPOSED'; ?>
+					<?php echo ! $maxsafe_inventory['security_posture']['debug_display'] ? esc_html__( 'PROTECTED', 'maxsafe' ) : esc_html__( 'EXPOSED', 'maxsafe' ); ?>
 				</span>
 			</div>
 

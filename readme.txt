@@ -4,7 +4,7 @@ Tags: security, safe updates, updates, backup, vulnerability scanner
 Requires at least: 6.2
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 1.2.1
+Stable tag: 1.2.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -21,7 +21,7 @@ Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Re
 * **Explainable Update Risk Assessment:** Replaces black-box percentages with distinct Security Urgency (Routine, Important, Critical) and Deployment Confidence (Low, Moderate, High, Unknown) based on verifiable evidence.
 * **Continuous Security Validation:** Official WordPress core file checksum verification via api.wordpress.org, unauthorized executable script detection in uploads, and hardening configuration review.
 * **Built-In Vulnerability Checks:** Checks WordPress core and installed plugins against a built-in local CVE advisory dataset (offline, without external threat-cloud synchronization).
-* **Verified Backups & Rollback Runbook:** Tests archive readability and SHA-256 integrity before declaring a backup verified. Documents exact point-in-time recovery steps.
+* **Verified Backups & Rollback Runbook:** Creates database and manifest backup archives, tests archive readability and SHA-256 integrity before declaring a backup verified, and documents exact point-in-time recovery steps.
 * **Pre-Update Health & Smoke Test Pipeline:** Automated verification pipeline: preflight environmental checks (disk space >= 50MB, memory limits) → verified pre-update backup → automated technical smoke tests (REST API status, PHP error log inspection, HTTP availability) → admin approval gate → native WordPress upgrader execution → post-deploy verification.
 * **Native WordPress Upgrader Integration:** Safely triggers core `Plugin_Upgrader`, `Theme_Upgrader`, and `Core_Upgrader` with automatic skin error capture and live status verification.
 * **Hosting-Honest PHP Runtime Advisor:** Identifies PHP lifecycle status (PHP 8.0, 8.1, 8.2, 8.3, 8.4) and provides hosting-specific execution runbooks for cPanel / WHM, Cloudways, Kinsta, and WP Engine.
@@ -44,7 +44,7 @@ MaxSafe communicates with external or configured URLs only in the specific cases
 * **Purpose:** Optional license key activation, validation, and deactivation. All MaxSafe features are 100% unlocked and free without entering a license key. This service is not used for vulnerability threat-feed synchronization or update checks.
 * **Data Transmitted:** Site domain, site URL (`home_url`), active plugin version, administrator-supplied license key, and (when validating or deactivating) the stored activation token.
 * **When Transmitted:** Only when an administrator explicitly submits a license key action (Activate Key, Sync Status, or Deactivate) on the License screen or via authenticated REST API (`/license/activate`, `/license/deactivate`).
-* **Service Homepage:** [MaxSafe Plugin Website](https://maxsafe-plugin.netlify.app/) (Note: no separate Terms of Service or Privacy Policy URL for `api.maxsafe.io` is bundled or verified; no data is transmitted to this endpoint unless an administrator explicitly enters and submits a license key.)
+* **Service Homepage:** [MaxSafe Plugin Website](https://maxsafe-plugin.netlify.app/) — This is an optional endpoint; no data is transmitted unless an administrator explicitly enters and submits a license key or configures a custom self-hosted endpoint.
 
 3. Site Health & Critical URL Smoke Checks
 * **Service URLs:** Your site's own WordPress REST API (`wp/v2/`), login URL (`wp_login_url()`), and any administrator-configured Critical Test URLs in MaxSafe Settings (defaulting to your site homepage and login page).
@@ -71,7 +71,7 @@ No. A WordPress plugin running inside PHP cannot safely recompile or patch the h
 No. MaxSafe treats unexpected PHP files in upload folders as security signals for human review, never deleting them automatically to prevent false-positive data loss.
 
 = Where are screenshots and visual assets located? =
-Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directory and within the plugin's `assets/images/` folder.
+Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directory.
 
 == Screenshots ==
 
@@ -83,6 +83,15 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 6. Explainable Update Risk Assessment — Multi-factor risk engine showing Security Urgency, Deployment Confidence, granular risk factors, and guided safe deployment workflows.
 
 == Changelog ==
+
+= 1.2.2 =
+* Security, Compliance & Packaging Hardening:
+  * Removed remaining legacy UI CSS/JS/HTML class references while preserving database and option migration fallbacks.
+  * Eliminated unnecessary `wp_user_roles` option writes on `admin_init` and cached passive integrity/smoke snapshots on admin GET requests.
+  * Hardened database backup generation with chunked full-table export, placeholder escape normalization, randomized archive filenames, Apache 2.4/IIS directory protection, and retention enforcement.
+  * Restricted backup downloads to `maxsafe_manage_recovery` / `manage_options` and hardened `WP_Filesystem` checks.
+  * Hardened client IP detection (`REMOTE_ADDR` default), REST parameter schemas, emergency override state handling, and core upgrade offer selection.
+  * Removed non-functional settings controls, aligned UI/POT translations (`maxsafe.pot`), and built `maxsafe.zip` with POSIX forward-slash paths excluding directory-only SVN assets.
 
 = 1.2.1 =
 * WordPress.org Plugin Review & PCP Compliance:
@@ -133,5 +142,5 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 
 == Upgrade Notice ==
 
-= 1.2.1 =
-WordPress.org Directory & Plugin Check (PCP) Compliance Release: DataTables v3.1.6 upgrade, native core upgrader integration, Pre-Update Health & Smoke Testing, REST security hardening, and enhanced privacy compliance with zero remote fonts. Recommended update for all installations.
+= 1.2.2 =
+Security, performance, and WordPress.org compliance update: hardened backup archives and retention enforcement, eliminated unnecessary admin DB writes, updated REST validation, and cleaned legacy UI classes. Recommended for all installations.
