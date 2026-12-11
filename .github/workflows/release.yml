@@ -43,6 +43,12 @@ jobs:
           cp readme.txt dist/maxsafe/
           cp composer.json dist/maxsafe/
           cp -r assets dist/maxsafe/
+          rm -f dist/maxsafe/assets/images/banner-772x250.png \
+                dist/maxsafe/assets/images/banner-1544x500.png \
+                dist/maxsafe/assets/images/icon-128x128.png \
+                dist/maxsafe/assets/images/icon-256x256.png \
+                dist/maxsafe/assets/images/old_logo.svg \
+                dist/maxsafe/assets/images/screenshot-*.png
           cp -r includes dist/maxsafe/
           cp -r templates dist/maxsafe/
           cp -r languages dist/maxsafe/

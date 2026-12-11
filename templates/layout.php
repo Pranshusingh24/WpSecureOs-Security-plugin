@@ -32,28 +32,28 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 	? MAXSAFE_PLUGIN_URL . 'assets/images/maxsafe-security-logo.png'
 	: MAXSAFE_PLUGIN_URL . 'assets/images/logo.png';
 ?>
-<div class="wrap maxsafe-wrap wpsecureos-wrap">
+<div class="wrap maxsafe-wrap">
 	<h1 class="wp-heading-inline screen-reader-text"><?php esc_html_e( 'MaxSafe Security Platform', 'maxsafe' ); ?></h1>
 	<hr class="wp-header-end">
 
 	<!-- MaxSafe Header -->
-	<header class="maxsafe-header wpsecureos-header">
-		<div class="maxsafe-brand wpsecureos-brand">
-			<img src="<?php echo esc_url( $maxsafe_logo_url ); ?>" alt="MaxSafe Logo" />
+	<header class="maxsafe-header">
+		<div class="maxsafe-brand">
+			<img src="<?php echo esc_url( $maxsafe_logo_url ); ?>" alt="<?php esc_attr_e( 'MaxSafe Logo', 'maxsafe' ); ?>" />
 			<div>
-				<div class="maxsafe-brand-title wpsecureos-brand-title" role="heading" aria-level="1">
+				<div class="maxsafe-brand-title" role="heading" aria-level="1">
 					MaxSafe
 					<span class="badge-version">v<?php echo esc_html( MAXSAFE_VERSION ); ?></span>
 					<span class="badge-plan badge-<?php echo esc_attr( $maxsafe_plan_slug ); ?>"><?php echo esc_html( $maxsafe_plan_badge ); ?></span>
 				</div>
-				<p class="maxsafe-brand-subtitle wpsecureos-brand-subtitle">
+				<p class="maxsafe-brand-subtitle">
 					<?php esc_html_e( 'Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Recovery Platform', 'maxsafe' ); ?>
 				</p>
 			</div>
 		</div>
 
-		<div class="maxsafe-header-actions wpsecureos-header-actions">
-			<div class="maxsafe-live-status wpsecureos-live-status">
+		<div class="maxsafe-header-actions">
+			<div class="maxsafe-live-status">
 				<span class="pulse-dot"></span>
 				<span><?php esc_html_e( 'CONTINUOUS VALIDATION: ACTIVE', 'maxsafe' ); ?></span>
 			</div>
@@ -75,49 +75,49 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 	</header>
 
 	<!-- Navigation Tabs -->
-	<nav class="maxsafe-nav-tabs wpsecureos-nav-tabs">
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'dashboard' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+	<nav class="maxsafe-nav-tabs">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'dashboard' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-dashboard"></span>
 			<?php esc_html_e( 'Overview', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-updates' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'updates' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-updates' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'updates' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-update"></span>
 			<?php esc_html_e( 'Updates & Safe Deploy', 'maxsafe' ); ?>
 			<?php if ( $maxsafe_updates_count > 0 ) : ?>
 				<span class="tab-badge"><?php echo (int) $maxsafe_updates_count; ?></span>
 			<?php endif; ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-security' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'security' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-security' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'security' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-shield-alt"></span>
 			<?php esc_html_e( 'Security & Integrity', 'maxsafe' ); ?>
 			<?php if ( $maxsafe_critical_vulns_count > 0 ) : ?>
 				<span class="tab-badge" style="background:#ef4444; color:#fff;"><?php echo (int) $maxsafe_critical_vulns_count; ?></span>
 			<?php endif; ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-backups' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'backup-status' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-backups' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'backup-status' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-backup"></span>
 			<?php esc_html_e( 'Backups & Recovery', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-staging' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'staging-tests' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-staging' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'staging-tests' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-heart"></span>
 			<?php esc_html_e( 'Health & Smoke Tests', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-logs' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'activity-log' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-logs' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'activity-log' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-list-view"></span>
 			<?php esc_html_e( 'Audit Log', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-settings' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'settings' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-settings' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'settings' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-admin-settings"></span>
 			<?php esc_html_e( 'Settings', 'maxsafe' ); ?>
 		</a>
-		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-license' ) ); ?>" class="maxsafe-nav-tab wpsecureos-nav-tab <?php echo ( 'pricing-license' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
+		<a href="<?php echo esc_url( admin_url( 'admin.php?page=maxsafe-license' ) ); ?>" class="maxsafe-nav-tab <?php echo ( 'pricing-license' === $maxsafe_current_tab ) ? 'active' : ''; ?>">
 			<span class="dashicons dashicons-admin-network"></span>
 			<?php esc_html_e( 'License', 'maxsafe' ); ?>
 		</a>
 	</nav>
 
 	<!-- Main Tab View Content -->
-	<main class="maxsafe-content wpsecureos-content">
+	<main class="maxsafe-content">
 		<?php
 		if ( file_exists( $maxsafe_template_file ) ) {
 			include $maxsafe_template_file;
@@ -126,22 +126,22 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 	</main>
 
 	<!-- Interactive Live Terminal Console -->
-	<section class="maxsafe-panel wpsecureos-panel" style="margin-top: 30px;">
-		<div class="maxsafe-terminal wpsecureos-terminal">
-			<div class="maxsafe-terminal-header wpsecureos-terminal-header">
+	<section class="maxsafe-panel" style="margin-top: 30px;">
+		<div class="maxsafe-terminal">
+			<div class="maxsafe-terminal-header">
 				<div class="terminal-dots">
 					<span class="terminal-dot red"></span>
 					<span class="terminal-dot yellow"></span>
 					<span class="terminal-dot green"></span>
 				</div>
 				<span>MAXSAFE_CONTINUOUS_TELEMETRY_CONSOLE // SECURITY-AGENT</span>
-				<span class="mono-tag" style="background: rgba(255,255,255,0.05); color: #94a3b8; border-color: rgba(255,255,255,0.1);">LIVE ENGINE</span>
+				<span class="mono-tag" style="background: rgba(255,255,255,0.05); color: #94a3b8; border-color: rgba(255,255,255,0.1);"><?php esc_html_e( 'LIVE ENGINE', 'maxsafe' ); ?></span>
 			</div>
 			<div id="maxsafe-live-terminal" class="maxsafe-live-terminal-box">
-				<div class="terminal-line"><span class="term-time">[<?php echo esc_html( gmdate( 'H:i:s' ) ); ?>]</span> <span class="term-info">MaxSafe agent initialized. System environment indexed: PHP <?php echo esc_html( PHP_VERSION ); ?>, WP <?php echo esc_html( get_bloginfo( 'version' ) ); ?>.</span></div>
-				<div class="terminal-line"><span class="term-time">[<?php echo esc_html( gmdate( 'H:i:s' ) ); ?>]</span> <span class="term-success">Continuous Offensive Validation listener armed. Ready for assessment.</span></div>
+				<div class="terminal-line"><span class="term-time">[<?php echo esc_html( gmdate( 'H:i:s' ) ); ?>]</span> <span class="term-info"><?php echo esc_html( sprintf( /* translators: 1: PHP version, 2: WordPress version */ __( 'MaxSafe agent initialized. System environment indexed: PHP %1$s, WP %2$s.', 'maxsafe' ), PHP_VERSION, get_bloginfo( 'version' ) ) ); ?></span></div>
+				<div class="terminal-line"><span class="term-time">[<?php echo esc_html( gmdate( 'H:i:s' ) ); ?>]</span> <span class="term-success"><?php esc_html_e( 'Continuous validation listener armed. Ready for assessment.', 'maxsafe' ); ?></span></div>
 				<?php if ( $maxsafe_latest_backup ) : ?>
-					<div class="terminal-line"><span class="term-time">[<?php echo esc_html( gmdate( 'H:i:s', strtotime( $maxsafe_latest_backup['created_at'] ) ) ); ?>]</span> <span class="term-success">Verified backup snapshot present: <?php echo esc_html( $maxsafe_latest_backup['backup_name'] ); ?> (SHA-256 confirmed).</span></div>
+					<div class="terminal-line"><span class="term-time">[<?php echo esc_html( gmdate( 'H:i:s', strtotime( $maxsafe_latest_backup['created_at'] ) ) ); ?>]</span> <span class="term-success"><?php echo esc_html( sprintf( /* translators: %s: Backup archive name */ __( 'Verified backup snapshot present: %s (SHA-256 confirmed).', 'maxsafe' ), $maxsafe_latest_backup['backup_name'] ) ); ?></span></div>
 				<?php endif; ?>
 			</div>
 		</div>
@@ -150,15 +150,15 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 </div>
 
 <!-- Interactive Safe Update Pipeline Modal -->
-<div id="modal-safe-pipeline" class="maxsafe-modal-overlay wpsecureos-modal-overlay">
-	<div class="maxsafe-modal-box wpsecureos-modal-box">
-		<div class="maxsafe-modal-header wpsecureos-modal-header">
-			<h3 class="maxsafe-modal-title wpsecureos-modal-title">
+<div id="modal-safe-pipeline" class="maxsafe-modal-overlay">
+	<div class="maxsafe-modal-box">
+		<div class="maxsafe-modal-header">
+			<h3 class="maxsafe-modal-title">
 				<?php esc_html_e( 'Safe Update Orchestration Pipeline', 'maxsafe' ); ?>
 			</h3>
-			<button type="button" class="maxsafe-modal-close wpsecureos-modal-close">&times;</button>
+			<button type="button" class="maxsafe-modal-close">&times;</button>
 		</div>
-		<div class="maxsafe-modal-body wpsecureos-modal-body">
+		<div class="maxsafe-modal-body">
 			<p style="margin-top:0; color:#475569; font-size:13px;">
 				<?php esc_html_e( 'Component:', 'maxsafe' ); ?> <strong id="modal-pipeline-name">WooCommerce</strong> (<span id="modal-pipeline-slug" class="mono-tag"></span>) &rarr;
 				<?php esc_html_e( 'Target Version:', 'maxsafe' ); ?> <span id="modal-pipeline-ver" class="mono-tag"></span>
@@ -167,26 +167,26 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 			<input type="hidden" id="pipeline-idempotency-key" value="" />
 
 			<!-- State Machine Stepper -->
-			<div class="maxsafe-stepper wpsecureos-stepper">
-				<div class="maxsafe-step-item wpsecureos-step-item active" id="step-1">
-					<div class="maxsafe-step-circle wpsecureos-step-circle">1</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Preflight', 'maxsafe' ); ?></div>
+			<div class="maxsafe-stepper">
+				<div class="maxsafe-step-item active" id="step-1">
+					<div class="maxsafe-step-circle">1</div>
+					<div class="maxsafe-step-label"><?php esc_html_e( 'Preflight', 'maxsafe' ); ?></div>
 				</div>
-				<div class="maxsafe-step-item wpsecureos-step-item" id="step-2">
-					<div class="maxsafe-step-circle wpsecureos-step-circle">2</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Verified Backup', 'maxsafe' ); ?></div>
+				<div class="maxsafe-step-item" id="step-2">
+					<div class="maxsafe-step-circle">2</div>
+					<div class="maxsafe-step-label"><?php esc_html_e( 'Verified Backup', 'maxsafe' ); ?></div>
 				</div>
-				<div class="maxsafe-step-item wpsecureos-step-item" id="step-3">
-					<div class="maxsafe-step-circle wpsecureos-step-circle">3</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Smoke Tests', 'maxsafe' ); ?></div>
+				<div class="maxsafe-step-item" id="step-3">
+					<div class="maxsafe-step-circle">3</div>
+					<div class="maxsafe-step-label"><?php esc_html_e( 'Smoke Tests', 'maxsafe' ); ?></div>
 				</div>
-				<div class="maxsafe-step-item wpsecureos-step-item" id="step-4">
-					<div class="maxsafe-step-circle wpsecureos-step-circle">4</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Health Audit', 'maxsafe' ); ?></div>
+				<div class="maxsafe-step-item" id="step-4">
+					<div class="maxsafe-step-circle">4</div>
+					<div class="maxsafe-step-label"><?php esc_html_e( 'Health Audit', 'maxsafe' ); ?></div>
 				</div>
-				<div class="maxsafe-step-item wpsecureos-step-item" id="step-5">
-					<div class="maxsafe-step-circle wpsecureos-step-circle">5</div>
-					<div class="maxsafe-step-label wpsecureos-step-label"><?php esc_html_e( 'Approval Gate', 'maxsafe' ); ?></div>
+				<div class="maxsafe-step-item" id="step-5">
+					<div class="maxsafe-step-circle">5</div>
+					<div class="maxsafe-step-label"><?php esc_html_e( 'Approval Gate', 'maxsafe' ); ?></div>
 				</div>
 			</div>
 
@@ -196,23 +196,23 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 					<?php esc_html_e( 'Pre-Update Health & Smoke Test Report', 'maxsafe' ); ?>
 				</h4>
 				<p id="pipeline-summary-text" style="font-size:13px; color:#334155; margin-bottom:12px;"></p>
-				<table class="maxsafe-table wpsecureos-table" style="background:#fff; border-radius:6px; border:1px solid #e2e8f0;">
+				<table class="maxsafe-table" style="background:#fff; border-radius:6px; border:1px solid #e2e8f0;">
 					<tr>
 						<td><strong><?php esc_html_e( 'REST API Smoke Test', 'maxsafe' ); ?></strong></td>
-						<td id="pipe-smoke-rest" class="mono-tag">PASSED</td>
+						<td id="pipe-smoke-rest" class="mono-tag"><?php esc_html_e( 'PASSED', 'maxsafe' ); ?></td>
 					</tr>
 					<tr>
 						<td><strong><?php esc_html_e( 'PHP Error Log Inspection', 'maxsafe' ); ?></strong></td>
-						<td id="pipe-smoke-php" class="mono-tag">CLEAN</td>
+						<td id="pipe-smoke-php" class="mono-tag"><?php esc_html_e( 'CLEAN', 'maxsafe' ); ?></td>
 					</tr>
 					<tr>
 						<td><strong><?php esc_html_e( 'Site HTTP Availability', 'maxsafe' ); ?></strong></td>
-						<td id="pipe-smoke-wc" class="mono-tag">AVAILABLE (200 OK)</td>
+						<td id="pipe-smoke-wc" class="mono-tag"><?php esc_html_e( 'AVAILABLE (200 OK)', 'maxsafe' ); ?></td>
 					</tr>
 				</table>
 			</div>
 		</div>
-		<div class="maxsafe-modal-footer wpsecureos-modal-footer">
+		<div class="maxsafe-modal-footer">
 			<div id="pipeline-actions-pre">
 				<button type="button" class="safe-btn safe-btn-outline btn-modal-cancel"><?php esc_html_e( 'Cancel', 'maxsafe' ); ?></button>
 				<button type="button" id="btn-execute-pipeline" class="safe-btn safe-btn-primary">
@@ -220,16 +220,18 @@ $maxsafe_logo_url = file_exists( MAXSAFE_PLUGIN_DIR . 'assets/images/maxsafe-sec
 					<?php esc_html_e( 'Execute Safe Pipeline', 'maxsafe' ); ?>
 				</button>
 			</div>
-			<div id="pipeline-actions-post" style="display:none; width:100%; display:flex; justify-content:space-between;">
-				<button type="button" id="btn-emergency-override" class="safe-btn safe-btn-danger">
-					<?php esc_html_e( 'Emergency Override', 'maxsafe' ); ?>
-				</button>
-				<div style="display:flex; gap:10px;">
-					<button type="button" class="safe-btn safe-btn-outline btn-modal-cancel"><?php esc_html_e( 'Close', 'maxsafe' ); ?></button>
-					<button type="button" id="btn-approve-production" class="safe-btn safe-btn-primary">
-						<span class="dashicons dashicons-yes-alt"></span>
-						<?php esc_html_e( 'Approve & Deploy to Live', 'maxsafe' ); ?>
+			<div id="pipeline-actions-post" style="display:none; width:100%;">
+				<div style="display:flex; justify-content:space-between; width:100%;">
+					<button type="button" id="btn-emergency-override" class="safe-btn safe-btn-danger">
+						<?php esc_html_e( 'Emergency Override', 'maxsafe' ); ?>
 					</button>
+					<div style="display:flex; gap:10px;">
+						<button type="button" class="safe-btn safe-btn-outline btn-modal-cancel"><?php esc_html_e( 'Close', 'maxsafe' ); ?></button>
+						<button type="button" id="btn-approve-production" class="safe-btn safe-btn-primary">
+							<span class="dashicons dashicons-yes-alt"></span>
+							<?php esc_html_e( 'Approve & Deploy to Live', 'maxsafe' ); ?>
+						</button>
+					</div>
 				</div>
 			</div>
 		</div>

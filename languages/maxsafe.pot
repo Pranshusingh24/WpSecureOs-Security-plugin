@@ -2,20 +2,162 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: MaxSafe 1.1.0\n"
+"Project-Id-Version: MaxSafe 1.2.2\n"
 "Report-Msgid-Bugs-To: https://maxsafe-plugin.netlify.app/\n"
 "Last-Translator: Pranshu Singh <contact@maxsafe.io>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-29T20:00:00+00:00\n"
+"POT-Creation-Date: 2026-12-11T14:25:00+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.9.0\n"
+"X-Generator: MaxSafe POT Extractor\n"
 "X-Domain: maxsafe\n"
 
-#: maxsafe.php:5
-msgid "Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Recovery Platform."
+#. translators: 1: Required PHP version, 2: Current PHP version
+#: maxsafe.php:68
+msgid "MaxSafe requires PHP %1$s or higher. Your server is running PHP %2$s."
+msgstr ""
+
+#: maxsafe.php:72 maxsafe.php:87
+msgid "Plugin Activation Error"
+msgstr ""
+
+#. translators: 1: Required WP version, 2: Current WP version
+#: maxsafe.php:83
+msgid "MaxSafe requires WordPress %1$s or higher. Your site is running WordPress %2$s."
+msgstr ""
+
+#: includes/class-admin-menu.php:38
+msgid "MaxSafe — Security & Safe Updates"
+msgstr ""
+
+#: includes/class-admin-menu.php:50
+msgid "Overview — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:51 templates/layout.php:81
+msgid "Overview"
+msgstr ""
+
+#: includes/class-admin-menu.php:60
+msgid "Updates & Safe Deploy — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:61
+msgid "Updates"
+msgstr ""
+
+#: includes/class-admin-menu.php:70
+msgid "Security & File Integrity — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:71
+msgid "Security"
+msgstr ""
+
+#: includes/class-admin-menu.php:80
+msgid "Backups & Recovery — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:81
+msgid "Backups"
+msgstr ""
+
+#: includes/class-admin-menu.php:90
+msgid "Health & Pre-Update Tests — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:91
+msgid "Health & Tests"
+msgstr ""
+
+#: includes/class-admin-menu.php:100
+msgid "Security & Audit Log — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:101
+msgid "Activity Log"
+msgstr ""
+
+#: includes/class-admin-menu.php:110
+msgid "Settings — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:111 templates/layout.php:111
+msgid "Settings"
+msgstr ""
+
+#: includes/class-admin-menu.php:120
+msgid "License — MaxSafe"
+msgstr ""
+
+#: includes/class-admin-menu.php:121 templates/layout.php:115
+msgid "License"
+msgstr ""
+
+#. translators: %s: Template file name
+#: includes/class-admin-menu.php:176
+msgid "Template %s not found."
+msgstr ""
+
+#. translators: %d: Number of critical vulnerabilities
+#: includes/class-admin-notices.php:50
+msgid "%d critical security advisory detected across active components. Back up the site and validate updates in staging prior to production deploy."
+msgstr ""
+
+#: includes/class-admin-notices.php:58
+msgid "Inspect Risk & Safe Deploy"
+msgstr ""
+
+#. translators: 1: Current PHP version, 2: PHP lifecycle description
+#: includes/class-admin-notices.php:76
+msgid "Server is running PHP %1$s (%2$s). A hosting-level runtime upgrade is recommended."
+msgstr ""
+
+#: includes/class-admin-notices.php:82
+msgid "View Hosting Guidance"
+msgstr ""
+
+#: includes/class-admin-notices.php:96
+msgid "Security check failed."
+msgstr ""
+
+#: includes/class-admin-notices.php:100
+msgid "Unauthorized"
+msgstr ""
+
+#: includes/class-backup-adapter.php:25
+msgid "Uploads directory is unavailable for backup storage."
+msgstr ""
+
+#: includes/class-backup-adapter.php:69
+msgid "Failed to initialize ZipArchive file on server."
+msgstr ""
+
+#: includes/class-backup-adapter.php:98
+msgid "Archive file could not be written to disk."
+msgstr ""
+
+#: includes/class-backup-adapter.php:162
+msgid "Archive file is empty or does not exist."
+msgstr ""
+
+#. translators: %d: Error code returned by ZipArchive
+#: includes/class-backup-adapter.php:172
+msgid "ZipArchive consistency check failed with error code: %d"
+msgstr ""
+
+#: includes/class-backup-adapter.php:188
+msgid "Archive verification failed: Missing database dump or manifest inside ZIP archive."
+msgstr ""
+
+#: includes/class-backup-adapter.php:200
+msgid "Manifest JSON is corrupted or unreadable."
+msgstr ""
+
+#: includes/class-backup-adapter.php:206
+msgid "Archive readability verified: Consistency check passed, valid JSON manifest and SQL schema present."
 msgstr ""
 
 #: includes/class-capabilities.php:32
@@ -35,7 +177,7 @@ msgid "Trigger security and inventory scans"
 msgstr ""
 
 #: includes/class-capabilities.php:36
-msgid "Create backups, staging clones, and run smoke tests"
+msgid "Create backups and run pre-update health and smoke tests"
 msgstr ""
 
 #: includes/class-capabilities.php:37
@@ -44,4 +186,1678 @@ msgstr ""
 
 #: includes/class-capabilities.php:38
 msgid "Execute recovery runbooks and rollback operations"
+msgstr ""
+
+#: includes/class-central-connector.php:25 includes/class-license-manager.php:129 includes/class-license-manager.php:250
+msgid "Unauthorized: You lack maxsafe_manage_settings capability."
+msgstr ""
+
+#: includes/class-central-connector.php:35
+msgid "Central Dashboard URL and API Token are required."
+msgstr ""
+
+#: includes/class-central-connector.php:61
+msgid "Site successfully connected to Central Management Dashboard."
+msgstr ""
+
+#: includes/class-integrity-monitor.php:119
+msgid "Could not reach official api.wordpress.org checksums service."
+msgstr ""
+
+#: includes/class-integrity-monitor.php:130
+msgid "Invalid checksums payload received from official API."
+msgstr ""
+
+#: includes/class-integrity-monitor.php:232
+msgid "Executable script located in public uploads directory."
+msgstr ""
+
+#: includes/class-license-manager.php:43
+msgid "Community Edition (All Features Unlocked)"
+msgstr ""
+
+#: includes/class-license-manager.php:137
+msgid "Please enter a valid license key."
+msgstr ""
+
+#. translators: %s: Network error message
+#: includes/class-license-manager.php:173
+msgid "Could not connect to licensing server: %s"
+msgstr ""
+
+#: includes/class-license-manager.php:184
+msgid "Activation failed. Please check your license key."
+msgstr ""
+
+#. translators: %s: Plan name
+#: includes/class-license-manager.php:234
+msgid "License activated successfully! You are now running %s."
+msgstr ""
+
+#: includes/class-license-manager.php:258
+msgid "No active license to deactivate."
+msgstr ""
+
+#: includes/class-license-manager.php:294
+msgid "License deactivated successfully. Site has reverted to Free tier."
+msgstr ""
+
+#: includes/class-license-manager.php:398
+msgid "Licensing server connection delayed. Operating in offline grace period."
+msgstr ""
+
+#: includes/class-php-advisor.php:23
+msgid "End of Life (Critical Risk)"
+msgstr ""
+
+#: includes/class-php-advisor.php:25
+msgid "PHP 7.4 reached End of Life in November 2022. It receives no security patches and has known exploitable vulnerabilities."
+msgstr ""
+
+#: includes/class-php-advisor.php:29
+msgid "End of Life"
+msgstr ""
+
+#: includes/class-php-advisor.php:31
+msgid "PHP 8.0 reached End of Life in November 2023. Upgrade to PHP 8.2 or 8.3 is strongly advised."
+msgstr ""
+
+#: includes/class-php-advisor.php:35
+msgid "End of Life / Security EOL"
+msgstr ""
+
+#: includes/class-php-advisor.php:37
+msgid "PHP 8.1 security support ended in late 2024. Upgrade recommended."
+msgstr ""
+
+#: includes/class-php-advisor.php:41
+msgid "Security Fixes Only"
+msgstr ""
+
+#: includes/class-php-advisor.php:43
+msgid "PHP 8.2 receives active security patches. Safe for production."
+msgstr ""
+
+#: includes/class-php-advisor.php:47
+msgid "Active Support (Recommended)"
+msgstr ""
+
+#: includes/class-php-advisor.php:49
+msgid "PHP 8.3 is currently actively maintained with optimal performance and security."
+msgstr ""
+
+#: includes/class-php-advisor.php:53
+msgid "Active Support (Latest)"
+msgstr ""
+
+#: includes/class-php-advisor.php:55
+msgid "PHP 8.4 is the latest stable release."
+msgstr ""
+
+#: includes/class-php-advisor.php:71
+msgid "Unknown Lifecycle Status"
+msgstr ""
+
+#. translators: %s: PHP version
+#: includes/class-php-advisor.php:74
+msgid "PHP version %s is not recognized in official lifecycle table."
+msgstr ""
+
+#: includes/class-php-advisor.php:96
+msgid "Log in to your hosting cPanel account."
+msgstr ""
+
+#: includes/class-php-advisor.php:97
+msgid "Navigate to Software > MultiPHP Manager."
+msgstr ""
+
+#: includes/class-php-advisor.php:98
+msgid "Select your domain checkbox, choose PHP 8.2 or 8.3, and click Apply."
+msgstr ""
+
+#: includes/class-php-advisor.php:99
+msgid "Test staging clone first before switching the live production domain."
+msgstr ""
+
+#: includes/class-php-advisor.php:105
+msgid "Log into Cloudways Console > Servers > Server Management."
+msgstr ""
+
+#: includes/class-php-advisor.php:106
+msgid "Click Settings & Packages > Packages."
+msgstr ""
+
+#: includes/class-php-advisor.php:107
+msgid "Under PHP, select PHP 8.2 or 8.3 from the dropdown and click Save."
+msgstr ""
+
+#: includes/class-php-advisor.php:113
+msgid "Log into MyKinsta > WordPress Sites > Select your site."
+msgstr ""
+
+#: includes/class-php-advisor.php:114
+msgid "Go to Tools > PHP Engine and click Modify."
+msgstr ""
+
+#: includes/class-php-advisor.php:115
+msgid "Select PHP 8.2 or 8.3 and confirm change."
+msgstr ""
+
+#: includes/class-php-advisor.php:121
+msgid "Log into WP Engine User Portal > Sites > Environment."
+msgstr ""
+
+#: includes/class-php-advisor.php:122
+msgid "Under PHP Version, click Upgrade to PHP 8.2/8.3."
+msgstr ""
+
+#: includes/class-php-advisor.php:123
+msgid "Run pre-upgrade staging compatibility check provided in WP Engine dashboard."
+msgstr ""
+
+#: includes/class-plan-entitlements.php:29
+msgid "Free / Community"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:30
+msgid "Essential security posture monitoring & manual safety baseline"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:36 includes/class-plan-entitlements.php:72 includes/class-plan-entitlements.php:97 includes/class-plan-entitlements.php:127
+msgid "Official Core Checksum Integrity Monitoring"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:37 includes/class-plan-entitlements.php:73 includes/class-plan-entitlements.php:98 includes/class-plan-entitlements.php:128
+msgid "Public Vulnerability Database Alerts"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:38 includes/class-plan-entitlements.php:74 includes/class-plan-entitlements.php:99 includes/class-plan-entitlements.php:129
+msgid "Manual Local Database + File Backup Creation"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:39 includes/class-plan-entitlements.php:75 includes/class-plan-entitlements.php:100 includes/class-plan-entitlements.php:130
+msgid "Explainable Urgency & Confidence Badges"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:40 includes/class-plan-entitlements.php:76 includes/class-plan-entitlements.php:101 includes/class-plan-entitlements.php:131
+msgid "HTTPS, Sensitive Directory & Hardening Checks"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:41 includes/class-plan-entitlements.php:77 includes/class-plan-entitlements.php:102 includes/class-plan-entitlements.php:132
+msgid "Authentication & Privilege Security Audit Log"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:42 includes/class-plan-entitlements.php:78 includes/class-plan-entitlements.php:103 includes/class-plan-entitlements.php:133
+msgid "Automated Staging Update & Sandbox Gate Machine"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:43 includes/class-plan-entitlements.php:79 includes/class-plan-entitlements.php:104 includes/class-plan-entitlements.php:134
+msgid "Brute-force Login Rate Limiting & Auto-Lockout"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:44 includes/class-plan-entitlements.php:80 includes/class-plan-entitlements.php:105 includes/class-plan-entitlements.php:135
+msgid "Automated Scheduled Daily Background Scans"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:45 includes/class-plan-entitlements.php:106 includes/class-plan-entitlements.php:136
+msgid "Visual Page Regression Testing"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:46 includes/class-plan-entitlements.php:82 includes/class-plan-entitlements.php:107 includes/class-plan-entitlements.php:137
+msgid "Encrypted Cloud Storage Backup Adapter"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:47 includes/class-plan-entitlements.php:83 includes/class-plan-entitlements.php:108 includes/class-plan-entitlements.php:138
+msgid "One-Click Restorable Code & Database Rollback"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:48 includes/class-plan-entitlements.php:84 includes/class-plan-entitlements.php:109 includes/class-plan-entitlements.php:139
+msgid "Authenticated Premium Update Delivery"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:49 includes/class-plan-entitlements.php:110 includes/class-plan-entitlements.php:140
+msgid "Unlimited Visual Diff Testing on Multiple Viewports"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:50 includes/class-plan-entitlements.php:111 includes/class-plan-entitlements.php:141
+msgid "Deep Uploads Heuristic Malware Analysis"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:51 includes/class-plan-entitlements.php:112 includes/class-plan-entitlements.php:142
+msgid "Hourly Priority Threat Intelligence Feeds"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:52 includes/class-plan-entitlements.php:113 includes/class-plan-entitlements.php:143
+msgid "Cryptographically Audited Emergency Override"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:53 includes/class-plan-entitlements.php:114 includes/class-plan-entitlements.php:144
+msgid "Central Multi-Site Control Plane Enrollment"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:54 includes/class-plan-entitlements.php:145
+msgid "Custom SIEM Webhook Event Dispatcher"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:55 includes/class-plan-entitlements.php:146
+msgid "Priority SLA & Zero-Day Patch Delivery"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:56 includes/class-plan-entitlements.php:147
+msgid "Hosting Control Panel PHP Runtime Integration"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:57 includes/class-plan-entitlements.php:148
+msgid "Granular Role-Based Team Permissions"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:58 includes/class-plan-entitlements.php:149
+msgid "Custom White-Label Maintenance Client Reports"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:64
+msgid "MaxSafe Pro"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:65
+msgid "Automated safe update pipeline & visual smoke diffs"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:81
+msgid "Visual Page Regression Testing (1 Critical URL)"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:90
+msgid "MaxSafe Agency"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:91
+msgid "Multi-site fleet defense & deep heuristic malware traps"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:120
+msgid "MaxSafe Enterprise Business"
+msgstr ""
+
+#: includes/class-plan-entitlements.php:121
+msgid "Hosting control API, SIEM alerts, white-label, priority SLA"
+msgstr ""
+
+#: includes/class-plugin.php:165
+msgid "Executing continuous offensive validation scan..."
+msgstr ""
+
+#: includes/class-plugin.php:166
+msgid "Scan completed successfully."
+msgstr ""
+
+#: includes/class-plugin.php:167
+msgid "Creating and verifying database backup archive..."
+msgstr ""
+
+#: includes/class-plugin.php:168
+msgid "Backup archive verified and SHA-256 hash calculated."
+msgstr ""
+
+#: includes/class-plugin.php:169
+msgid "Initiating Safe Update Pipeline state machine..."
+msgstr ""
+
+#: includes/class-plugin.php:170
+msgid "Authorizing production deployment..."
+msgstr ""
+
+#: includes/class-plugin.php:171
+msgid "Operation failed. Check security logs for details."
+msgstr ""
+
+#: includes/class-plugin.php:172
+msgid "WARNING: Emergency override bypasses pre-update health and smoke tests! You must provide a documented operational rationale. Proceed?"
+msgstr ""
+
+#: includes/class-plugin.php:186
+msgid "Security check failed. Please refresh the page."
+msgstr ""
+
+#: includes/class-plugin.php:194
+msgid "Unauthorized: Missing maxsafe_run_scan capability."
+msgstr ""
+
+#: includes/class-plugin.php:202
+msgid "Continuous security and integrity validation completed."
+msgstr ""
+
+#: includes/class-plugin.php:209 includes/class-plugin.php:221
+msgid "Unauthorized: Missing maxsafe_prepare_update capability."
+msgstr ""
+
+#: includes/class-plugin.php:228
+msgid "Invalid update parameters."
+msgstr ""
+
+#: includes/class-plugin.php:237 includes/class-plugin.php:246
+msgid "Unauthorized: Missing maxsafe_approve_production capability."
+msgstr ""
+
+#: includes/class-plugin.php:256 includes/class-plugin.php:269 includes/class-plugin.php:281
+msgid "Unauthorized: Missing maxsafe_manage_settings capability."
+msgstr ""
+
+#: includes/class-plugin.php:288
+msgid "Unknown sub-action requested."
+msgstr ""
+
+#: includes/class-plugin.php:298
+msgid "Unauthorized: You do not have permission to download backup archives."
+msgstr ""
+
+#: includes/class-plugin.php:313
+msgid "Backup record not found."
+msgstr ""
+
+#: includes/class-plugin.php:319
+msgid "Uploads directory is unavailable."
+msgstr ""
+
+#: includes/class-plugin.php:330
+msgid "Invalid backup file path or file does not exist on disk."
+msgstr ""
+
+#: includes/class-plugin.php:356
+msgid "Filesystem is unavailable to read the backup archive."
+msgstr ""
+
+#: includes/class-rest-controller.php:304
+msgid "component_type, slug, and new_version are required."
+msgstr ""
+
+#: includes/class-rest-controller.php:308
+msgid "Invalid component_type. Expected core, plugin, or theme."
+msgstr ""
+
+#: includes/class-rest-controller.php:318
+msgid "idempotency_key is required."
+msgstr ""
+
+#: includes/class-rest-controller.php:330
+msgid "idempotency_key and documented reason are required."
+msgstr ""
+
+#: includes/class-rest-controller.php:344
+msgid "Invalid backup_type specified."
+msgstr ""
+
+#: includes/class-rest-controller.php:385
+msgid "license_key is required."
+msgstr ""
+
+#. translators: 1: Old version, 2: New version
+#: includes/class-risk-assessor.php:48
+msgid "Major version upgrade detected (%1$s -> %2$s), which often introduces breaking architectural API changes."
+msgstr ""
+
+#: includes/class-risk-assessor.php:52 includes/class-risk-assessor.php:60
+msgid "Semantic Versioning Analysis"
+msgstr ""
+
+#. translators: 1: Old version, 2: New version
+#: includes/class-risk-assessor.php:56
+msgid "Minor feature release (%1$s -> %2$s). New functionality introduced."
+msgstr ""
+
+#. translators: %d: Number of security advisories
+#: includes/class-risk-assessor.php:78
+msgid "ACTIVE SECURITY VULNERABILITY: Installed version has %d reported CVE advisories requiring remediation."
+msgstr ""
+
+#. translators: %d: Number of security advisories
+#: includes/class-risk-assessor.php:85
+msgid "Security advisory exists for installed version (%d advisories). Update recommended."
+msgstr ""
+
+#: includes/class-risk-assessor.php:89
+msgid "Local CVE Advisory Dataset"
+msgstr ""
+
+#. translators: 1: Component requirement, 2: Server PHP version
+#: includes/class-risk-assessor.php:98
+msgid "INCOMPATIBLE: Requires PHP %1$s but server runtime is %2$s. Update will trigger fatal error."
+msgstr ""
+
+#: includes/class-risk-assessor.php:103 includes/class-risk-assessor.php:111
+msgid "Component Metadata: RequiresPHP"
+msgstr ""
+
+#. translators: 1: Component requirement, 2: Server PHP version
+#: includes/class-risk-assessor.php:107
+msgid "PHP compatibility verified: Component declared PHP %1$s+ requirement matches runtime %2$s."
+msgstr ""
+
+#: includes/class-risk-assessor.php:118
+msgid "Critical e-commerce path detected. Run pre-update health and smoke checks before production deploy."
+msgstr ""
+
+#: includes/class-risk-assessor.php:119
+msgid "Site Inventory: WooCommerce Active"
+msgstr ""
+
+#: includes/class-risk-assessor.php:125
+msgid "No verified backup archive found within the last 24 hours. A fresh, restorable backup must be taken first."
+msgstr ""
+
+#: includes/class-risk-assessor.php:126 includes/class-risk-assessor.php:133
+msgid "MaxSafe Backup Adapter"
+msgstr ""
+
+#. translators: %d: Hours since last backup
+#: includes/class-risk-assessor.php:130
+msgid "Verified restorable backup exists (%d hours old)."
+msgstr ""
+
+#: includes/class-risk-assessor.php:142
+msgid "HEALTH CHECK FAILURE: Automated pre-update smoke tests or URL availability checks failed."
+msgstr ""
+
+#: includes/class-risk-assessor.php:143 includes/class-risk-assessor.php:147
+msgid "MaxSafe Smoke Test Runner"
+msgstr ""
+
+#: includes/class-risk-assessor.php:146
+msgid "Pre-update site health checks, REST API probe, and critical URL availability passed."
+msgstr ""
+
+#: includes/class-risk-assessor.php:153
+msgid "Pre-update health and smoke verification has not yet run for this candidate update."
+msgstr ""
+
+#: includes/class-risk-assessor.php:202
+msgid "Create and verify fresh database backup archive."
+msgstr ""
+
+#: includes/class-risk-assessor.php:205
+msgid "Run Safe Deploy pipeline for pre-update backup and automated smoke tests."
+msgstr ""
+
+#: includes/class-risk-assessor.php:208
+msgid "Review health check logs and consult plugin changelog before proceeding."
+msgstr ""
+
+#: includes/class-risk-assessor.php:210
+msgid "Ready for administrator approval and controlled production deployment."
+msgstr ""
+
+#: includes/class-security-scanner.php:93
+msgid "HTTPS / Transport Encryption"
+msgstr ""
+
+#: includes/class-security-scanner.php:97
+msgid "Site is enforcing HTTPS. Traffic in transit is encrypted."
+msgstr ""
+
+#: includes/class-security-scanner.php:98
+msgid "Site is not using HTTPS. Passwords and session cookies can be intercepted in transit."
+msgstr ""
+
+#: includes/class-security-scanner.php:99
+msgid "Install an SSL certificate and update Site URL to use https:// in Settings > General."
+msgstr ""
+
+#: includes/class-security-scanner.php:105
+msgid "Theme/Plugin File Editor in Admin"
+msgstr ""
+
+#: includes/class-security-scanner.php:109
+msgid "Theme and plugin file editing is disabled in wp-config.php."
+msgstr ""
+
+#: includes/class-security-scanner.php:110
+msgid "File editing is enabled. A compromised administrator account could modify PHP files directly."
+msgstr ""
+
+#: includes/class-security-scanner.php:111
+msgid "Add define('DISALLOW_FILE_EDIT', true); to wp-config.php."
+msgstr ""
+
+#: includes/class-security-scanner.php:119
+msgid "PHP Debug Display Exposure"
+msgstr ""
+
+#: includes/class-security-scanner.php:123
+msgid "WP_DEBUG_DISPLAY is enabled. PHP errors containing system paths and database queries may be visible to visitors."
+msgstr ""
+
+#: includes/class-security-scanner.php:124
+msgid "WP_DEBUG_DISPLAY is disabled. Sensitive system errors are hidden from public visitors."
+msgstr ""
+
+#: includes/class-security-scanner.php:125
+msgid "Ensure define('WP_DEBUG_DISPLAY', false); is set in wp-config.php on production sites."
+msgstr ""
+
+#: includes/class-security-scanner.php:131
+msgid "Default \"admin\" Username"
+msgstr ""
+
+#: includes/class-security-scanner.php:135
+msgid "A user with the standard username \"admin\" exists. This makes brute-force attacks significantly easier."
+msgstr ""
+
+#: includes/class-security-scanner.php:136
+msgid "Standard \"admin\" username is not in use."
+msgstr ""
+
+#: includes/class-security-scanner.php:137
+msgid "Create a new administrative user with a unique name, transfer content, and delete the \"admin\" user."
+msgstr ""
+
+#: includes/class-security-scanner.php:144
+msgid "Database Table Prefix"
+msgstr ""
+
+#: includes/class-security-scanner.php:148
+msgid "Using default \"wp_\" prefix. Custom table prefixes provide an additional layer of defense against automated SQL injection."
+msgstr ""
+
+#: includes/class-security-scanner.php:149
+msgid "Custom database prefix is in use."
+msgstr ""
+
+#: includes/class-security-scanner.php:150
+msgid "Consider updating table prefix during your next planned database maintenance."
+msgstr ""
+
+#: includes/class-security-scanner.php:181
+msgid "HTTP Security Headers"
+msgstr ""
+
+#: includes/class-security-scanner.php:184
+msgid "Evaluates presence of X-Frame-Options, X-Content-Type-Options, and HSTS headers."
+msgstr ""
+
+#: includes/class-security-scanner.php:185
+msgid "Configure security headers via your web server (Nginx/Apache) or hosting control panel."
+msgstr ""
+
+#: includes/class-smoke-test-runner.php:124
+msgid "Invalid URL provided for availability check."
+msgstr ""
+
+#: includes/class-test-runner.php:40
+msgid "Insufficient permissions to initiate safe update pipeline."
+msgstr ""
+
+#: includes/class-test-runner.php:64
+msgid "Pipeline aborted: Pre-update verified backup creation failed."
+msgstr ""
+
+#: includes/class-test-runner.php:122
+msgid "Pre-update health checks and backup verified. Ready for administrator approval."
+msgstr ""
+
+#: includes/class-test-runner.php:123
+msgid "Pre-update site health checks or availability tests failed. Production update blocked."
+msgstr ""
+
+#: includes/class-test-runner.php:141
+msgid "Preflight failed: Low server disk space (< 50MB available)."
+msgstr ""
+
+#: includes/class-test-runner.php:166
+msgid "Unauthorized: You lack maxsafe_approve_production capability."
+msgstr ""
+
+#: includes/class-test-runner.php:181
+msgid "Update job not found."
+msgstr ""
+
+#. translators: %s: Pipeline job state
+#: includes/class-test-runner.php:193
+msgid "Cannot deploy job in current state: %s. Pre-update checks and backup must pass first."
+msgstr ""
+
+#: includes/class-test-runner.php:236
+msgid "Production update successfully deployed and verified live via WordPress Core Upgrader."
+msgstr ""
+
+#: includes/class-test-runner.php:237
+msgid "Post-deployment verification detected issues! Consult Recovery Runbook immediately."
+msgstr ""
+
+#: includes/class-test-runner.php:254
+msgid "Unauthorized: Emergency override requires maxsafe_approve_production capability."
+msgstr ""
+
+#: includes/class-test-runner.php:261
+msgid "A documented operational rationale is mandatory for emergency overrides."
+msgstr ""
+
+#: includes/class-test-runner.php:343
+msgid "No WordPress core update offer available."
+msgstr ""
+
+#. translators: %s: Component type
+#: includes/class-test-runner.php:357
+msgid "Unsupported component type for upgrade: %s"
+msgstr ""
+
+#. translators: %s: Component slug
+#: includes/class-test-runner.php:387
+msgid "WordPress upgrader could not complete update for %s. Verify server filesystem write permissions."
+msgstr ""
+
+#. translators: %s: Component slug
+#: includes/class-test-runner.php:397
+msgid "Component %s successfully updated via WordPress core upgrader."
+msgstr ""
+
+#: templates/activity-log.php:27
+msgid "Security Events & Administrative Audit Trail"
+msgstr ""
+
+#: templates/activity-log.php:30
+msgid "Records authentication attempts, rate limiting events, scans, and privileged update operations. Credentials and secrets are automatically redacted."
+msgstr ""
+
+#: templates/activity-log.php:39
+msgid "All Severities"
+msgstr ""
+
+#: templates/activity-log.php:40
+msgid "Critical"
+msgstr ""
+
+#: templates/activity-log.php:41
+msgid "High"
+msgstr ""
+
+#: templates/activity-log.php:42
+msgid "Medium"
+msgstr ""
+
+#: templates/activity-log.php:43
+msgid "Low / Routine"
+msgstr ""
+
+#: templates/activity-log.php:46
+msgid "Search message, IP, component..."
+msgstr ""
+
+#: templates/activity-log.php:49
+msgid "Filter"
+msgstr ""
+
+#: templates/activity-log.php:58
+msgid "No security events matching filter."
+msgstr ""
+
+#: templates/activity-log.php:66
+msgid "Timestamp"
+msgstr ""
+
+#: templates/activity-log.php:67 templates/security.php:141
+msgid "Severity"
+msgstr ""
+
+#: templates/activity-log.php:68 templates/dashboard.php:136 templates/security.php:139 templates/updates.php:57
+msgid "Component"
+msgstr ""
+
+#: templates/activity-log.php:69
+msgid "Event Type"
+msgstr ""
+
+#: templates/activity-log.php:70
+msgid "Message & Redacted Metadata"
+msgstr ""
+
+#: templates/activity-log.php:71
+msgid "Actor IP"
+msgstr ""
+
+#. translators: 1: Current page, 2: Total pages
+#: templates/activity-log.php:107
+msgid "Page %1$d of %2$d"
+msgstr ""
+
+#: templates/activity-log.php:112
+msgid "Previous"
+msgstr ""
+
+#: templates/activity-log.php:117
+msgid "Next"
+msgstr ""
+
+#: templates/backup-status.php:34
+msgid "Verified Backups & Archive Integrity"
+msgstr ""
+
+#: templates/backup-status.php:37
+msgid "An archive is only marked VERIFIED after passing archive readability and consistency validation. Never rely on unverified backup creation."
+msgstr ""
+
+#: templates/backup-status.php:41
+msgid "Server Storage Directory:"
+msgstr ""
+
+#: templates/backup-status.php:49
+msgid "Create Verified Backup Now"
+msgstr ""
+
+#: templates/backup-status.php:59
+msgid "No backup archives on record."
+msgstr ""
+
+#: templates/backup-status.php:62
+msgid "Create a verified backup before applying any pending candidate updates."
+msgstr ""
+
+#: templates/backup-status.php:70
+msgid "Archive Name"
+msgstr ""
+
+#: templates/backup-status.php:71
+msgid "Size"
+msgstr ""
+
+#: templates/backup-status.php:72
+msgid "SHA-256 Checksum"
+msgstr ""
+
+#: templates/backup-status.php:73
+msgid "Integrity Test"
+msgstr ""
+
+#: templates/backup-status.php:74
+msgid "Created At"
+msgstr ""
+
+#: templates/backup-status.php:75
+msgid "Verification Notes"
+msgstr ""
+
+#: templates/backup-status.php:76 templates/dashboard.php:140 templates/updates.php:62
+msgid "Action"
+msgstr ""
+
+#: templates/backup-status.php:93 templates/dashboard.php:87
+msgid "VERIFIED"
+msgstr ""
+
+#: templates/backup-status.php:93 templates/dashboard.php:87
+msgid "UNVERIFIED"
+msgstr ""
+
+#: templates/backup-status.php:105
+msgid "Download ZIP"
+msgstr ""
+
+#: templates/backup-status.php:122
+msgid "Point-in-Time Recovery Runbook & Database Safety Warning"
+msgstr ""
+
+#: templates/backup-status.php:125
+msgid "Follow this documented operational runbook in the event of an update failure or broken production state."
+msgstr ""
+
+#: templates/backup-status.php:133
+msgid "CRITICAL: Database Rollback Risks for Active E-Commerce & Membership Sites"
+msgstr ""
+
+#: templates/backup-status.php:136
+msgid "Restoring an old production database will overwrite orders, payments, subscriptions, and new user accounts created since the backup. ALWAYS attempt a Code Rollback (/wp-content/plugins/ or /wp-content/themes/) first to preserve your live customer transaction records."
+msgstr ""
+
+#: templates/backup-status.php:144
+msgid "Phase 1: Code-Level Rollback (Safe for Live Orders)"
+msgstr ""
+
+#: templates/backup-status.php:147
+msgid "Identify the broken plugin or theme version that caused regression."
+msgstr ""
+
+#: templates/backup-status.php:148
+msgid "Download the previous stable release ZIP from WordPress.org or repository."
+msgstr ""
+
+#: templates/backup-status.php:149
+msgid "Replace the affected component folder in /wp-content/plugins/ via SFTP or WP-CLI."
+msgstr ""
+
+#: templates/backup-status.php:150
+msgid "Verify site health without touching the live database."
+msgstr ""
+
+#: templates/backup-status.php:157
+msgid "Phase 2: Database Restoration (Disaster Recovery)"
+msgstr ""
+
+#: templates/backup-status.php:160
+msgid "Activate WordPress Maintenance Mode: wp maintenance-mode activate"
+msgstr ""
+
+#: templates/backup-status.php:161
+msgid "Export current delta records (e.g. recent WooCommerce orders table) for merging."
+msgstr ""
+
+#: templates/backup-status.php:162
+msgid "Extract database_dump.sql from verified MaxSafe backup archive."
+msgstr ""
+
+#: templates/backup-status.php:163
+msgid "Import schema: wp db import database_dump.sql"
+msgstr ""
+
+#: templates/backup-status.php:164
+msgid "Deactivate Maintenance Mode and run post-restore validation tests."
+msgstr ""
+
+#: templates/dashboard.php:37
+msgid "Security Advisory Signals"
+msgstr ""
+
+#. translators: %d: Number of critical CVEs
+#: templates/dashboard.php:44
+msgid "%d Critical CVEs Detected"
+msgstr ""
+
+#: templates/dashboard.php:48
+msgid "Known advisories matching inventory"
+msgstr ""
+
+#: templates/dashboard.php:50
+msgid "Zero known CVE exposures in active dataset"
+msgstr ""
+
+#: templates/dashboard.php:58
+msgid "Core Checksums Status"
+msgstr ""
+
+#. translators: 1: Checked files, 2: Modified files
+#: templates/dashboard.php:66
+msgid "%1$d official files verified. %2$d modified."
+msgstr ""
+
+#: templates/dashboard.php:76
+msgid "Pending Updates Assessed"
+msgstr ""
+
+#: templates/dashboard.php:79
+msgid "Explainable risk evaluated with backup gates"
+msgstr ""
+
+#: templates/dashboard.php:85
+msgid "Restorable Backup Health"
+msgstr ""
+
+#. translators: %s: Human time diff
+#: templates/dashboard.php:94
+msgid "Created %s ago (SHA-256 Validated)"
+msgstr ""
+
+#: templates/dashboard.php:98
+msgid "No verified backup archive on record"
+msgstr ""
+
+#: templates/dashboard.php:114
+msgid "Update Risk & Controlled Deployment"
+msgstr ""
+
+#: templates/dashboard.php:117
+msgid "View All Updates"
+msgstr ""
+
+#: templates/dashboard.php:125
+msgid "All components up to date!"
+msgstr ""
+
+#: templates/dashboard.php:128
+msgid "Continuous validation reports zero pending releases."
+msgstr ""
+
+#: templates/dashboard.php:137
+msgid "Type"
+msgstr ""
+
+#: templates/dashboard.php:138
+msgid "Version Jump"
+msgstr ""
+
+#: templates/dashboard.php:139
+msgid "Risk Level"
+msgstr ""
+
+#: templates/dashboard.php:179
+msgid "Safe Deploy"
+msgstr ""
+
+#: templates/dashboard.php:195
+msgid "Runtime Posture"
+msgstr ""
+
+#: templates/dashboard.php:201
+msgid "PHP RUNTIME"
+msgstr ""
+
+#: templates/dashboard.php:213
+msgid "HTTPS Enforcement"
+msgstr ""
+
+#: templates/dashboard.php:215 templates/dashboard.php:222
+msgid "ENABLED"
+msgstr ""
+
+#: templates/dashboard.php:215
+msgid "DISABLED"
+msgstr ""
+
+#: templates/dashboard.php:220
+msgid "Theme/Plugin File Editor"
+msgstr ""
+
+#: templates/dashboard.php:222
+msgid "DISALLOWED"
+msgstr ""
+
+#: templates/dashboard.php:227
+msgid "Debug Display Exposure"
+msgstr ""
+
+#: templates/dashboard.php:229
+msgid "PROTECTED"
+msgstr ""
+
+#: templates/dashboard.php:229
+msgid "EXPOSED"
+msgstr ""
+
+#: templates/dashboard.php:234
+msgid "Uploads Directory Execution"
+msgstr ""
+
+#: templates/dashboard.php:238
+msgid "CLEAN (0 Scripts)"
+msgstr ""
+
+#. translators: %d: Number of suspicious upload signals
+#: templates/dashboard.php:243
+msgid "%d SIGNALS"
+msgstr ""
+
+#: templates/layout.php:36
+msgid "MaxSafe Security Platform"
+msgstr ""
+
+#: templates/layout.php:42
+msgid "MaxSafe Logo"
+msgstr ""
+
+#: templates/layout.php:50
+msgid "Enterprise-grade WordPress Security, Continuous Validation, Safe Updates, and Recovery Platform"
+msgstr ""
+
+#: templates/layout.php:58
+msgid "CONTINUOUS VALIDATION: ACTIVE"
+msgstr ""
+
+#: templates/layout.php:64
+msgid "Run Security Scan"
+msgstr ""
+
+#: templates/layout.php:71
+msgid "Take Verified Backup"
+msgstr ""
+
+#: templates/layout.php:85
+msgid "Updates & Safe Deploy"
+msgstr ""
+
+#: templates/layout.php:92
+msgid "Security & Integrity"
+msgstr ""
+
+#: templates/layout.php:99
+msgid "Backups & Recovery"
+msgstr ""
+
+#: templates/layout.php:103
+msgid "Health & Smoke Tests"
+msgstr ""
+
+#: templates/layout.php:107
+msgid "Audit Log"
+msgstr ""
+
+#: templates/layout.php:138
+msgid "LIVE ENGINE"
+msgstr ""
+
+#. translators: 1: PHP version, 2: WordPress version
+#: templates/layout.php:141
+msgid "MaxSafe agent initialized. System environment indexed: PHP %1$s, WP %2$s."
+msgstr ""
+
+#. translators: 1: PHP version, 2: WordPress version
+#: templates/layout.php:142
+msgid "Continuous validation listener armed. Ready for assessment."
+msgstr ""
+
+#. translators: %s: Backup archive name
+#: templates/layout.php:144
+msgid "Verified backup snapshot present: %s (SHA-256 confirmed)."
+msgstr ""
+
+#: templates/layout.php:157
+msgid "Safe Update Orchestration Pipeline"
+msgstr ""
+
+#: templates/layout.php:163
+msgid "Component:"
+msgstr ""
+
+#: templates/layout.php:164
+msgid "Target Version:"
+msgstr ""
+
+#: templates/layout.php:173
+msgid "Preflight"
+msgstr ""
+
+#: templates/layout.php:177
+msgid "Verified Backup"
+msgstr ""
+
+#: templates/layout.php:181
+msgid "Smoke Tests"
+msgstr ""
+
+#: templates/layout.php:185
+msgid "Health Audit"
+msgstr ""
+
+#: templates/layout.php:189
+msgid "Approval Gate"
+msgstr ""
+
+#: templates/layout.php:196
+msgid "Pre-Update Health & Smoke Test Report"
+msgstr ""
+
+#: templates/layout.php:201
+msgid "REST API Smoke Test"
+msgstr ""
+
+#: templates/layout.php:202
+msgid "PASSED"
+msgstr ""
+
+#: templates/layout.php:205
+msgid "PHP Error Log Inspection"
+msgstr ""
+
+#: templates/layout.php:206
+msgid "CLEAN"
+msgstr ""
+
+#: templates/layout.php:209
+msgid "Site HTTP Availability"
+msgstr ""
+
+#: templates/layout.php:210 templates/staging-tests.php:210
+msgid "AVAILABLE (200 OK)"
+msgstr ""
+
+#: templates/layout.php:217
+msgid "Cancel"
+msgstr ""
+
+#: templates/layout.php:220
+msgid "Execute Safe Pipeline"
+msgstr ""
+
+#: templates/layout.php:226
+msgid "Emergency Override"
+msgstr ""
+
+#: templates/layout.php:229
+msgid "Close"
+msgstr ""
+
+#: templates/layout.php:232
+msgid "Approve & Deploy to Live"
+msgstr ""
+
+#: templates/pricing-license.php:13
+msgid "Unauthorized: You do not have permission to manage license settings."
+msgstr ""
+
+#: templates/pricing-license.php:35
+msgid "COMMUNITY EDITION"
+msgstr ""
+
+#: templates/pricing-license.php:38
+msgid "ALL FEATURES UNLOCKED // FREE"
+msgstr ""
+
+#: templates/pricing-license.php:43
+msgid "Full Feature Access (Free Edition)"
+msgstr ""
+
+#: templates/pricing-license.php:46
+msgid "All platform capabilities — including pre-update health & smoke test pipelines, checksum monitoring, verified database backups, failed-login tracking, vulnerability detection, and audit logs — are 100% free and active."
+msgstr ""
+
+#: templates/pricing-license.php:58
+msgid "License Key (Optional)"
+msgstr ""
+
+#: templates/pricing-license.php:73
+msgid "Change / Re-activate"
+msgstr ""
+
+#: templates/pricing-license.php:73
+msgid "Activate Key"
+msgstr ""
+
+#: templates/pricing-license.php:77
+msgid "Refresh entitlements and check validity"
+msgstr ""
+
+#: templates/pricing-license.php:79
+msgid "Sync Status"
+msgstr ""
+
+#: templates/pricing-license.php:81
+msgid "Release license seat for another domain"
+msgstr ""
+
+#: templates/pricing-license.php:83
+msgid "Deactivate"
+msgstr ""
+
+#: templates/pricing-license.php:94
+msgid "Platform Telemetry"
+msgstr ""
+
+#: templates/pricing-license.php:97
+msgid "Bound Site Domain"
+msgstr ""
+
+#: templates/pricing-license.php:102
+msgid "Feature Access"
+msgstr ""
+
+#: templates/pricing-license.php:105
+msgid "100% Unlocked (Free)"
+msgstr ""
+
+#: templates/pricing-license.php:111
+msgid "Current Period Expiry"
+msgstr ""
+
+#: templates/pricing-license.php:113
+msgid "Lifetime / Unlimited"
+msgstr ""
+
+#: templates/pricing-license.php:118
+msgid "Last Heartbeat Check"
+msgstr ""
+
+#: templates/pricing-license.php:125
+msgid "Validation Status"
+msgstr ""
+
+#: templates/pricing-license.php:127
+msgid "ACTIVE // VERIFIED"
+msgstr ""
+
+#: templates/pricing-license.php:140
+msgid "Uninterrupted Security Protection"
+msgstr ""
+
+#: templates/pricing-license.php:141
+msgid "Essential core file checksums, vulnerability monitoring, audit logs, and verified database restore runbooks never lock out or disable when a license expires."
+msgstr ""
+
+#: templates/pricing-license.php:147
+msgid "Zero Secrets Stored in WordPress"
+msgstr ""
+
+#: templates/pricing-license.php:148
+msgid "Payment cards, server private keys, and billing secrets are never stored in or transmitted to your WordPress database. All features are 100% free and unlocked locally."
+msgstr ""
+
+#: templates/pricing-license.php:154
+msgid "Network Outage Resilience"
+msgstr ""
+
+#: templates/pricing-license.php:155
+msgid "Temporary DNS or server connectivity drops never disable your site agent. The built-in 7-day offline grace period guarantees stability."
+msgstr ""
+
+#: templates/security.php:24
+msgid "Official WordPress Core Checksums Integrity"
+msgstr ""
+
+#: templates/security.php:27
+msgid "Cryptographically compares local WordPress core files against official MD5 checksums published by api.wordpress.org."
+msgstr ""
+
+#: templates/security.php:32
+msgid "CORE INTEGRITY: CLEAN"
+msgstr ""
+
+#: templates/security.php:32
+msgid "CORE INTEGRITY: MODIFIED FILES DETECTED"
+msgstr ""
+
+#: templates/security.php:41
+msgid "Core Tampering Alert: Unexpected file modifications detected in core directory"
+msgstr ""
+
+#: templates/security.php:44
+msgid "The following files do not match the official WordPress release signatures. This may indicate unauthorized modification, corrupted installation, or web shell infection:"
+msgstr ""
+
+#. translators: %d: count
+#: templates/security.php:59
+msgid "All %d checked core WordPress files perfectly match official cryptographic release signatures."
+msgstr ""
+
+#: templates/security.php:71
+msgid "Uploads Directory Executable Signals"
+msgstr ""
+
+#: templates/security.php:74
+msgid "Public upload folders should only contain media files. Executable scripts (.php, .phtml, .cgi) are flagged as signals for human review."
+msgstr ""
+
+#: templates/security.php:78
+msgid "SAFE POLICY: NO AUTO-DELETION"
+msgstr ""
+
+#: templates/security.php:85
+msgid "No executable PHP, CGI, or shell scripts found in the configured uploads directory."
+msgstr ""
+
+#: templates/security.php:92
+msgid "Relative Path"
+msgstr ""
+
+#: templates/security.php:93
+msgid "File Size"
+msgstr ""
+
+#: templates/security.php:94
+msgid "Last Modified"
+msgstr ""
+
+#: templates/security.php:95
+msgid "Recommendation"
+msgstr ""
+
+#: templates/security.php:121
+msgid "Built-In Vulnerability Advisory Matching"
+msgstr ""
+
+#: templates/security.php:124
+msgid "Correlates your site inventory against the built-in local CVE advisory dataset."
+msgstr ""
+
+#: templates/security.php:132
+msgid "Zero known vulnerabilities currently reported for your active WordPress core and plugin versions."
+msgstr ""
+
+#: templates/security.php:140
+msgid "CVE / Advisory ID"
+msgstr ""
+
+#: templates/security.php:142
+msgid "Affected Range"
+msgstr ""
+
+#: templates/security.php:143
+msgid "Fixed In"
+msgstr ""
+
+#: templates/security.php:144
+msgid "Advisory Reference"
+msgstr ""
+
+#: templates/security.php:165
+msgid "View Advisory"
+msgstr ""
+
+#: templates/security.php:184
+msgid "WordPress Hardening Posture"
+msgstr ""
+
+#: templates/security.php:187
+msgid "Evaluates critical configuration settings, admin exposure, and security header parameters."
+msgstr ""
+
+#: templates/security.php:196
+msgid "Security Check"
+msgstr ""
+
+#: templates/security.php:197
+msgid "Status"
+msgstr ""
+
+#: templates/security.php:198
+msgid "Finding Description"
+msgstr ""
+
+#: templates/security.php:199
+msgid "Remediation Guide"
+msgstr ""
+
+#: templates/settings.php:13
+msgid "Unauthorized: You do not have permission to manage platform settings."
+msgstr ""
+
+#: templates/settings.php:27
+msgid "Platform Configuration & Safety Policies"
+msgstr ""
+
+#: templates/settings.php:38
+msgid "1. Pre-Update Health & Smoke Test Benchmarks"
+msgstr ""
+
+#: templates/settings.php:43
+msgid "Critical Test URLs (One per line)"
+msgstr ""
+
+#: templates/settings.php:47
+msgid "Important entrypoints and storefront URLs to benchmark for HTTP 200 availability and error-free responses before and after updates."
+msgstr ""
+
+#: templates/settings.php:53
+msgid "2. Backup Retention & Login Audit Policies"
+msgstr ""
+
+#: templates/settings.php:58
+msgid "Backup Archive Retention Count"
+msgstr ""
+
+#: templates/settings.php:61
+msgid "Retain the most recent N verified backups."
+msgstr ""
+
+#: templates/settings.php:66
+msgid "Failed Login Alert Threshold (Attempts)"
+msgstr ""
+
+#: templates/settings.php:69
+msgid "Consecutive failed login attempts per IP before elevating audit severity to High."
+msgstr ""
+
+#: templates/settings.php:76
+msgid "Enable continuous failed-login audit trail tracking"
+msgstr ""
+
+#: templates/settings.php:80
+msgid "Scan uploads directory for unexpected executable PHP scripts"
+msgstr ""
+
+#: templates/settings.php:87
+msgid "Save Platform Settings"
+msgstr ""
+
+#: templates/settings.php:98
+msgid "Security & Privacy Guarantees"
+msgstr ""
+
+#: templates/settings.php:103
+msgid "MaxSafe runs locally within your WordPress instance without external telemetry, tracking scripts, or cloud dependency."
+msgstr ""
+
+#: templates/settings.php:108
+msgid "Local-First Execution"
+msgstr ""
+
+#: templates/settings.php:111
+msgid "CVE checks run offline against the built-in local advisory dataset."
+msgstr ""
+
+#: templates/settings.php:112
+msgid "Core file checksums are verified against official api.wordpress.org signatures."
+msgstr ""
+
+#: templates/settings.php:113
+msgid "Database backups are stored locally inside your protected uploads directory."
+msgstr ""
+
+#: templates/settings.php:119
+msgid "Security Boundary Guarantee"
+msgstr ""
+
+#: templates/settings.php:122
+msgid "All updates are executed strictly through native WordPress core upgrader APIs with explicit administrator capability and nonce verification."
+msgstr ""
+
+#: templates/staging-tests.php:26
+msgid "Pre-Update Site Health & Runtime Posture"
+msgstr ""
+
+#: templates/staging-tests.php:29
+msgid "Environmental preflight benchmarks validated prior to executing updates or applying changes."
+msgstr ""
+
+#: templates/staging-tests.php:34
+msgid "HEALTH CHECK: ALL PASSED"
+msgstr ""
+
+#: templates/staging-tests.php:34
+msgid "HEALTH CHECK: ACTION REQUIRED"
+msgstr ""
+
+#: templates/staging-tests.php:41
+msgid "Available Disk Space"
+msgstr ""
+
+#: templates/staging-tests.php:45
+msgid "MB Free"
+msgstr ""
+
+#: templates/staging-tests.php:48
+msgid "Minimum 50MB required for verified update backups."
+msgstr ""
+
+#: templates/staging-tests.php:54
+msgid "PHP Memory Limit"
+msgstr ""
+
+#. translators: %s: PHP Version
+#: templates/staging-tests.php:61
+msgid "PHP %s execution runtime budget."
+msgstr ""
+
+#: templates/staging-tests.php:67
+msgid "Latest Verified Backup"
+msgstr ""
+
+#: templates/staging-tests.php:71
+msgid "No verified backup yet"
+msgstr ""
+
+#: templates/staging-tests.php:74
+msgid "SHA-256 archive checksum verified."
+msgstr ""
+
+#: templates/staging-tests.php:74
+msgid "A verified backup will be generated automatically."
+msgstr ""
+
+#: templates/staging-tests.php:86
+msgid "Automated Technical Smoke Tests"
+msgstr ""
+
+#: templates/staging-tests.php:89
+msgid "Validates core REST API routes, PHP error log exceptions, and database responsiveness."
+msgstr ""
+
+#: templates/staging-tests.php:98
+msgid "Smoke Test Suite"
+msgstr ""
+
+#: templates/staging-tests.php:99
+msgid "Result"
+msgstr ""
+
+#: templates/staging-tests.php:100
+msgid "Response Time"
+msgstr ""
+
+#: templates/staging-tests.php:101
+msgid "Details & Evidence"
+msgstr ""
+
+#: templates/staging-tests.php:106
+msgid "WordPress Core REST API Endpoints"
+msgstr ""
+
+#: templates/staging-tests.php:109
+msgid "200 OK PASSED"
+msgstr ""
+
+#: templates/staging-tests.php:109
+msgid "FAILED"
+msgstr ""
+
+#: templates/staging-tests.php:113 templates/staging-tests.php:141 templates/staging-tests.php:155
+msgid "N/A"
+msgstr ""
+
+#: templates/staging-tests.php:116
+msgid "Endpoint /wp-json/wp/v2/ responded with HTTP 200 within timeout budget."
+msgstr ""
+
+#: templates/staging-tests.php:120
+msgid "PHP Error Log Stream Inspection"
+msgstr ""
+
+#: templates/staging-tests.php:123
+msgid "CLEAN (0 Fatals)"
+msgstr ""
+
+#: templates/staging-tests.php:123
+msgid "FATAL ERRORS DETECTED"
+msgstr ""
+
+#: templates/staging-tests.php:127
+msgid "Checked"
+msgstr ""
+
+#: templates/staging-tests.php:130
+msgid "Checked runtime error_log stream. Zero unhandled fatal or syntax exceptions encountered."
+msgstr ""
+
+#: templates/staging-tests.php:134
+msgid "Database Connectivity & Query Latency"
+msgstr ""
+
+#: templates/staging-tests.php:137
+msgid "RESPONSIVE"
+msgstr ""
+
+#: templates/staging-tests.php:137
+msgid "UNRESPONSIVE"
+msgstr ""
+
+#: templates/staging-tests.php:144
+msgid "WordPress database connection verified with low query response latency."
+msgstr ""
+
+#: templates/staging-tests.php:148
+msgid "Administrative Login Endpoint"
+msgstr ""
+
+#: templates/staging-tests.php:151
+msgid "STATUS"
+msgstr ""
+
+#: templates/staging-tests.php:151
+msgid "CHECKED"
+msgstr ""
+
+#. translators: %s: Login URL
+#: templates/staging-tests.php:158
+msgid "Verified administrative login endpoint availability at %s."
+msgstr ""
+
+#: templates/staging-tests.php:172
+msgid "Critical URL Availability & Response Benchmarks"
+msgstr ""
+
+#: templates/staging-tests.php:175
+msgid "Live HTTP availability tests verifying that public storefront and administrative entrypoints respond with HTTP 200."
+msgstr ""
+
+#: templates/staging-tests.php:185
+msgid "Target URL"
+msgstr ""
+
+#: templates/staging-tests.php:186
+msgid "HTTP Status"
+msgstr ""
+
+#: templates/staging-tests.php:187
+msgid "Latency"
+msgstr ""
+
+#: templates/staging-tests.php:188
+msgid "Verification State"
+msgstr ""
+
+#: templates/staging-tests.php:210
+msgid "CHECK FAILED"
+msgstr ""
+
+#: templates/updates.php:28
+msgid "Explainable Update Risk Assessment & Safe Deployment"
+msgstr ""
+
+#: templates/updates.php:31
+msgid "Every candidate update is evaluated against built-in CVE advisories, PHP runtime compatibility, backup verification, and pre-update health check status."
+msgstr ""
+
+#: templates/updates.php:37
+msgid "Check for New Releases"
+msgstr ""
+
+#: templates/updates.php:46
+msgid "All Core, Plugins, and Themes are fully up to date!"
+msgstr ""
+
+#: templates/updates.php:49
+msgid "No candidate updates are pending on this WordPress instance."
+msgstr ""
+
+#: templates/updates.php:58
+msgid "Installed -> Target"
+msgstr ""
+
+#: templates/updates.php:59
+msgid "Security Urgency"
+msgstr ""
+
+#: templates/updates.php:60
+msgid "Deployment Confidence"
+msgstr ""
+
+#: templates/updates.php:61
+msgid "Explainable Risk Factors"
+msgstr ""
+
+#. translators: %s: bump type
+#: templates/updates.php:89
+msgid "Bump: %s"
+msgstr ""
+
+#: templates/updates.php:109
+msgid "Recommended Next Step:"
+msgstr ""
+
+#: templates/updates.php:121
+msgid "Prepare Safe Update"
 msgstr ""
