@@ -49,7 +49,7 @@ class Maxsafe_License_Manager {
 			'last_validated'      => current_time( 'mysql' ),
 			'offline_grace_days'  => 0,
 			'grace_period_until'  => null,
-			'signature_verified'  => true,
+			'signature_verified'  => false,
 			'entitlements'        => array_keys( MaxSafe_Plan_Entitlements::get_plan( 'free' )['features'] ),
 		);
 
@@ -60,6 +60,32 @@ class Maxsafe_License_Manager {
 		$lic = wp_parse_args( $stored, $default );
 		$lic['status'] = 'active';
 		return $lic;
+	}
+
+	/**
+	 * Retrieve non-sensitive license status safe for dashboard viewing.
+	 *
+	 * Never exposes license keys, activation tokens, or credentials.
+	 *
+	 * @return array
+	 */
+	public static function get_public_license_status() {
+		$lic = self::get_license();
+
+		return array(
+			'plan'               => $lic['plan'],
+			'plan_name'          => $lic['plan_name'],
+			'status'             => $lic['status'],
+			'has_license_key'    => ! empty( $lic['license_key'] ),
+			'licensed_sites'     => (int) $lic['licensed_sites'],
+			'active_sites_count' => (int) $lic['active_sites_count'],
+			'expires_at'         => $lic['expires_at'],
+			'last_validated'     => $lic['last_validated'],
+			'offline_grace_days' => (int) $lic['offline_grace_days'],
+			'grace_period_until' => $lic['grace_period_until'],
+			'signature_verified' => (bool) $lic['signature_verified'],
+			'entitlements'       => $lic['entitlements'],
+		);
 	}
 
 	/**
@@ -155,7 +181,7 @@ class Maxsafe_License_Manager {
 		$data        = json_decode( $raw_body, true );
 
 		if ( 200 !== $status_code || empty( $data['success'] ) ) {
-			$error_msg = isset( $data['message'] ) ? $data['message'] : __( 'Activation failed. Please check your license key.', 'maxsafe' );
+			$error_msg = isset( $data['message'] ) ? sanitize_text_field( (string) $data['message'] ) : __( 'Activation failed. Please check your license key.', 'maxsafe' );
 			return array(
 				'success' => false,
 				'message' => $error_msg,
@@ -185,7 +211,7 @@ class Maxsafe_License_Manager {
 			'offline_grace_days' => isset( $data['offline_grace_days'] ) ? (int) $data['offline_grace_days'] : 7,
 			'grace_period_until' => null,
 			'signature_verified' => $sig_verified,
-			'entitlements'       => isset( $data['entitlements'] ) && is_array( $data['entitlements'] ) ? $data['entitlements'] : array(),
+			'entitlements'       => isset( $data['entitlements'] ) && is_array( $data['entitlements'] ) ? array_map( 'sanitize_text_field', $data['entitlements'] ) : array(),
 		);
 
 		update_option( self::OPTION_KEY, $license_record );
@@ -198,6 +224,9 @@ class Maxsafe_License_Manager {
 			array( 'plan' => $license_record['plan'], 'expires_at' => $license_record['expires_at'] )
 		);
 
+		$safe_data = $license_record;
+		unset( $safe_data['license_key'], $safe_data['activation_token'] );
+
 		return array(
 			'success' => true,
 			'message' => sprintf(
@@ -205,7 +234,7 @@ class Maxsafe_License_Manager {
 				__( 'License activated successfully! You are now running %s.', 'maxsafe' ),
 				$license_record['plan_name']
 			),
-			'data'    => $license_record,
+			'data'    => $safe_data,
 		);
 	}
 
@@ -314,19 +343,25 @@ class Maxsafe_License_Manager {
 				$current['expires_at'] = sanitize_text_field( $data['expires_at'] );
 			}
 			if ( ! empty( $data['entitlements'] ) && is_array( $data['entitlements'] ) ) {
-				$current['entitlements'] = $data['entitlements'];
+				$current['entitlements'] = array_map( 'sanitize_text_field', $data['entitlements'] );
 			}
 			update_option( self::OPTION_KEY, $current );
-			return array( 'valid' => true, 'status' => 'active', 'data' => $current );
+			$safe_data = $current;
+			unset( $safe_data['license_key'], $safe_data['activation_token'] );
+			return array( 'valid' => true, 'status' => 'active', 'data' => $safe_data );
 		}
 
 		// Check if server marked expired or revoked
-		$server_status = isset( $data['status'] ) ? $data['status'] : 'expired';
+		$server_status             = isset( $data['status'] ) ? sanitize_key( (string) $data['status'] ) : 'expired';
 		$current['status']         = $server_status;
 		$current['last_validated'] = current_time( 'mysql' );
 		update_option( self::OPTION_KEY, $current );
 
-		return array( 'valid' => false, 'status' => $server_status, 'message' => isset( $data['message'] ) ? $data['message'] : '' );
+		return array(
+			'valid'   => false,
+			'status'  => $server_status,
+			'message' => isset( $data['message'] ) ? sanitize_text_field( (string) $data['message'] ) : '',
+		);
 	}
 
 	/**
@@ -365,14 +400,21 @@ class Maxsafe_License_Manager {
 	}
 
 	/**
-	 * Verify cryptographic signature of server response.
+	 * Verify cryptographic signature of server response when a valid Ed25519 public key is configured.
 	 *
-	 * @param array  $data
-	 * @param string $signature
+	 * @param array  $data      Response payload.
+	 * @param string $signature Base64-encoded Ed25519 signature.
 	 * @return bool
 	 */
 	public static function verify_server_signature( array $data, $signature ) {
-		if ( empty( $signature ) ) {
+		if ( empty( $signature ) || ! is_string( $signature ) || ! function_exists( 'sodium_crypto_sign_verify_detached' ) ) {
+			return false;
+		}
+
+		$public_key = base64_decode( self::SERVER_PUBLIC_KEY, true );
+		$sig_bytes  = base64_decode( $signature, true );
+
+		if ( false === $public_key || false === $sig_bytes || SODIUM_CRYPTO_SIGN_PUBLICKEYBYTES !== strlen( $public_key ) || SODIUM_CRYPTO_SIGN_BYTES !== strlen( $sig_bytes ) ) {
 			return false;
 		}
 
@@ -381,9 +423,12 @@ class Maxsafe_License_Manager {
 		unset( $payload['signature'] );
 		unset( $payload['signature_alg'] );
 
-		// Ed25519 or HMAC-SHA256 signature verification
 		$canonical = wp_json_encode( $payload );
-		return ! empty( $signature );
+		if ( false === $canonical ) {
+			return false;
+		}
+
+		return sodium_crypto_sign_verify_detached( $sig_bytes, $canonical, $public_key );
 	}
 
 	/**

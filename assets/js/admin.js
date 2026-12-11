@@ -27,7 +27,7 @@
 				return;
 			}
 
-			$('.maxsafe-datatable, .wpsecureos-datatable').each(function() {
+			$('.maxsafe-datatable').each(function() {
 				var $table = $(this);
 				if ($.fn.DataTable.isDataTable(this)) {
 					return;
@@ -77,8 +77,8 @@
 				self.triggerScan($(this));
 			});
 
-			// 2. Trigger Full Verified Backup
-			$(document).on('click', '#btn-create-backup', function(e) {
+			// 2. Trigger Verified Backup
+			$(document).on('click', '#btn-create-backup, #btn-create-backup-page', function(e) {
 				e.preventDefault();
 				self.triggerBackup($(this));
 			});
@@ -94,9 +94,9 @@
 			});
 
 			// 4. Modal Close
-			$(document).on('click', '.maxsafe-modal-close, .wpsecureos-modal-close, .btn-modal-cancel', function(e) {
+			$(document).on('click', '.maxsafe-modal-close, .btn-modal-cancel', function(e) {
 				e.preventDefault();
-				$('.maxsafe-modal-overlay, .wpsecureos-modal-overlay').fadeOut(150);
+				$('.maxsafe-modal-overlay').fadeOut(150);
 			});
 
 			// 5. Execute Pipeline Run
@@ -124,8 +124,8 @@
 			});
 
 			// 9. Dismiss Admin Notice
-			$(document).on('click', '.maxsafe-admin-notice .notice-dismiss, .wpsecureos-admin-notice .notice-dismiss', function() {
-				var $notice = $(this).closest('.maxsafe-admin-notice, .wpsecureos-admin-notice');
+			$(document).on('click', '.maxsafe-admin-notice .notice-dismiss', function() {
+				var $notice = $(this).closest('.maxsafe-admin-notice');
 				var noticeId = $notice.data('notice-id');
 				if (noticeId) {
 					$.post(cfg.ajax_url, {
@@ -156,9 +156,10 @@
 		},
 
 		showToast: function(msg, isError) {
-			$('.maxsafe-toast, .wpsecureos-toast').remove();
+			$('.maxsafe-toast').remove();
 			var border = isError ? '#ef4444' : '#0ea5e9';
-			var $toast = $('<div class="maxsafe-toast wpsecureos-toast" style="border-left-color:' + border + '"><span>' + msg + '</span></div>');
+			var $toast = $('<div class="maxsafe-toast"></div>').css('border-left-color', border);
+			$toast.append($('<span></span>').text(msg));
 			$('body').append($toast);
 			setTimeout(function() {
 				$toast.fadeOut(300, function() { $(this).remove(); });
@@ -229,7 +230,7 @@
 			$('#modal-pipeline-type').val(type);
 
 			// Reset stepper
-			$('.maxsafe-step-item, .wpsecureos-step-item').removeClass('active completed');
+			$('.maxsafe-step-item').removeClass('active completed');
 			$('#step-1').addClass('active');
 
 			$('#pipeline-results-box').hide();
@@ -280,14 +281,14 @@
 					$('#pipeline-idempotency-key').val(res.data.idempotency_key);
 					$('#pipeline-summary-text').text(res.data.message);
 
-					var smoke = res.data.test_results.smoke_tests;
-					var wc    = res.data.test_results.woocommerce_tests;
+					var smoke = (res.data.test_results && res.data.test_results.smoke_tests) ? res.data.test_results.smoke_tests : {};
+					var loginOk = (200 === smoke.admin_login_status);
 
 					$('#pipe-smoke-rest').text(smoke.rest_api_functional ? 'PASSED (200 OK)' : 'FAILED');
 					$('#pipe-smoke-php').text(smoke.no_php_fatals ? 'CLEAN (0 Errors)' : 'FATAL DETECTED');
-					$('#pipe-smoke-wc').text(wc.is_applicable ? (wc.mock_checkout_status.toUpperCase() + ' (Sandbox)') : 'N/A');
+					$('#pipe-smoke-wc').text(loginOk ? 'AVAILABLE (200 OK)' : ('STATUS ' + (smoke.admin_login_status || 'CHECKED')));
 
-					self.showToast('Staging tests complete. Ready for approval.');
+					self.showToast('Pre-update health & smoke tests complete. Ready for approval.');
 				} else {
 					$('#step-4').removeClass('active');
 					self.showToast(res.data ? res.data.message : 'Pipeline aborted.', true);
@@ -342,22 +343,22 @@
 		},
 
 		appendTerminalLog: function(msg, level) {
-			var $term = $('#maxsafe-live-terminal, #wpsecureos-live-terminal');
+			var $term = $('#maxsafe-live-terminal');
 			if (!$term.length) return;
 
 			var time = new Date().toLocaleTimeString();
 			var cls = 'term-' + (level || 'info');
-			var line = '<div class="terminal-line"><span class="term-time">[' + time + ']</span> <span class="' + cls + '">' + msg + '</span></div>';
-			$term.append(line);
+			var $line = $('<div class="terminal-line"></div>')
+				.append($('<span class="term-time"></span>').text('[' + time + ']'))
+				.append(' ')
+				.append($('<span></span>').addClass(cls).text(msg));
+			$term.append($line);
 			$term.scrollTop($term[0].scrollHeight);
 		},
 
 		activateLicense: function($btn) {
 			var self = this;
 			var $keyInput = $('#maxsafe_license_key');
-			if (!$keyInput.length) {
-				$keyInput = $('#wpsecureos_license_key');
-			}
 			var key = $keyInput.val().trim();
 			var $feedback = $('#license-ajax-feedback');
 

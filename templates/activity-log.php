@@ -19,10 +19,10 @@ $maxsafe_events      = $maxsafe_logs_data['items'];
 $maxsafe_total_pages = $maxsafe_logs_data['total_pages'];
 ?>
 
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-list-view"></span>
 				<?php esc_html_e( 'Security Events & Administrative Audit Trail', 'maxsafe' ); ?>
 			</h2>
@@ -32,7 +32,7 @@ $maxsafe_total_pages = $maxsafe_logs_data['total_pages'];
 		</div>
 
 		<!-- Filter Bar -->
-		<form method="GET" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="maxsafe-filter-form wpsecureos-filter-form">
+		<form method="GET" action="<?php echo esc_url( admin_url( 'admin.php' ) ); ?>" class="maxsafe-filter-form">
 			<input type="hidden" name="page" value="<?php echo esc_attr( isset( $_GET['page'] ) ? sanitize_text_field( wp_unslash( $_GET['page'] ) ) : 'maxsafe-logs' ); ?>" />
 
 			<select name="severity" style="font-size:12px; height:34px;">
@@ -59,8 +59,8 @@ $maxsafe_total_pages = $maxsafe_logs_data['total_pages'];
 			</p>
 		</div>
 	<?php else : ?>
-		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-			<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-logs-table" style="width:100%;">
+		<div class="maxsafe-table-responsive">
+			<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-logs-table" style="width:100%;">
 				<thead>
 					<tr>
 						<th data-priority="1"><?php esc_html_e( 'Timestamp', 'maxsafe' ); ?></th>

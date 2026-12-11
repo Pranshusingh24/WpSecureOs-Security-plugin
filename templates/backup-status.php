@@ -11,13 +11,25 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $maxsafe_backups       = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Backup_Adapter::get_all_backups() : ( class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_all_backups() : array() );
 $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Backup_Adapter::get_latest_verified_backup() : ( class_exists( 'MaxSafe_Backup_Adapter' ) ? MaxSafe_Backup_Adapter::get_latest_verified_backup() : false );
+
+$maxsafe_upload_dir      = wp_upload_dir();
+$maxsafe_backup_display  = '';
+if ( empty( $maxsafe_upload_dir['error'] ) && ! empty( $maxsafe_upload_dir['basedir'] ) ) {
+	$maxsafe_backup_full   = trailingslashit( wp_normalize_path( $maxsafe_upload_dir['basedir'] ) ) . 'maxsafe-backups/';
+	$maxsafe_norm_abspath  = trailingslashit( wp_normalize_path( ABSPATH ) );
+	$maxsafe_backup_display = ( 0 === strpos( $maxsafe_backup_full, $maxsafe_norm_abspath ) )
+		? ltrim( substr( $maxsafe_backup_full, strlen( $maxsafe_norm_abspath ) ), '/' )
+		: $maxsafe_backup_full;
+} else {
+	$maxsafe_backup_display = 'maxsafe-backups/';
+}
 ?>
 
 <!-- Verified Backups Overview -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-backup"></span>
 				<?php esc_html_e( 'Verified Backups & Archive Integrity', 'maxsafe' ); ?>
 			</h2>
@@ -27,15 +39,17 @@ $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Back
 			<p style="margin:8px 0 0 0; font-size:12px; color:#475569; display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
 				<span class="dashicons dashicons-category" style="font-size:16px; width:16px; height:16px; color:#0ea5e9;"></span>
 				<strong><?php esc_html_e( 'Server Storage Directory:', 'maxsafe' ); ?></strong>
-				<code style="font-family:var(--safe-font-mono); font-size:11px; color:#0284c7; background:#e0f2fe; padding:2px 8px; border-radius:4px; border:1px solid #bae6fd;">wp-content/uploads/maxsafe-backups/</code>
+				<code style="font-family:var(--safe-font-mono); font-size:11px; color:#0284c7; background:#e0f2fe; padding:2px 8px; border-radius:4px; border:1px solid #bae6fd;"><?php echo esc_html( $maxsafe_backup_display ); ?></code>
 			</p>
 		</div>
+		<?php if ( current_user_can( MaxSafe_Capabilities::CAP_PREPARE_UPDATE ) || current_user_can( 'manage_options' ) ) : ?>
 		<div>
-			<button type="button" id="btn-create-backup-page" class="safe-btn safe-btn-primary" onclick="jQuery('#btn-create-backup').click();">
+			<button type="button" id="btn-create-backup-page" class="safe-btn safe-btn-primary">
 				<span class="dashicons dashicons-database-add"></span>
 				<?php esc_html_e( 'Create Verified Backup Now', 'maxsafe' ); ?>
 			</button>
 		</div>
+		<?php endif; ?>
 	</div>
 
 	<?php if ( empty( $maxsafe_backups ) ) : ?>
@@ -49,8 +63,8 @@ $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Back
 			</p>
 		</div>
 	<?php else : ?>
-		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-			<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-backups-table" style="width:100%;">
+		<div class="maxsafe-table-responsive">
+			<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-backups-table" style="width:100%;">
 				<thead>
 					<tr>
 						<th data-priority="1"><?php esc_html_e( 'Archive Name', 'maxsafe' ); ?></th>
@@ -100,10 +114,10 @@ $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Back
 </div>
 
 <!-- Point-in-Time Recovery Runbook -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-sos"></span>
 				<?php esc_html_e( 'Point-in-Time Recovery Runbook & Database Safety Warning', 'maxsafe' ); ?>
 			</h2>
@@ -123,7 +137,7 @@ $maxsafe_latest_backup = class_exists( 'Maxsafe_Backup_Adapter' ) ? Maxsafe_Back
 		</p>
 	</div>
 
-	<div class="maxsafe-equal-cols wpsecureos-equal-cols">
+	<div class="maxsafe-equal-cols">
 		<!-- Step A: Code Rollback -->
 		<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:18px;">
 			<h4 style="margin:0 0 10px 0; font-size:14px; font-weight:700; color:#0f172a;">

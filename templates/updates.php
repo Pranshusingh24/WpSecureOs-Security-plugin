@@ -9,18 +9,26 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$maxsafe_updates = MaxSafe_Update_Provider::get_updates_with_assessment();
+$maxsafe_force_check = false;
+if ( isset( $_GET['force_check'], $_GET['_wpnonce'] ) && '1' === sanitize_text_field( wp_unslash( $_GET['force_check'] ) ) ) {
+	if ( wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'maxsafe_force_updates' )
+		&& ( current_user_can( MaxSafe_Capabilities::CAP_PREPARE_UPDATE ) || current_user_can( 'manage_options' ) ) ) {
+		$maxsafe_force_check = true;
+	}
+}
+
+$maxsafe_updates = MaxSafe_Update_Provider::get_updates_with_assessment( $maxsafe_force_check );
 ?>
 
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-update"></span>
 				<?php esc_html_e( 'Explainable Update Risk Assessment & Safe Deployment', 'maxsafe' ); ?>
 			</h2>
 			<p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">
-				<?php esc_html_e( 'Every candidate update is evaluated against vulnerability feeds, PHP runtime compatibility, backup verification, and staging smoke test status.', 'maxsafe' ); ?>
+				<?php esc_html_e( 'Every candidate update is evaluated against built-in CVE advisories, PHP runtime compatibility, backup verification, and pre-update health check status.', 'maxsafe' ); ?>
 			</p>
 		</div>
 		<div>
@@ -42,8 +50,8 @@ $maxsafe_updates = MaxSafe_Update_Provider::get_updates_with_assessment();
 			</p>
 		</div>
 	<?php else : ?>
-		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-			<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-updates-table" style="width:100%;">
+		<div class="maxsafe-table-responsive">
+			<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-updates-table" style="width:100%;">
 				<thead>
 					<tr>
 						<th data-priority="1"><?php esc_html_e( 'Component', 'maxsafe' ); ?></th>

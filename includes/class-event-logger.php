@@ -61,45 +61,93 @@ class Maxsafe_Event_Logger {
 	 */
 	public static function get_events( $page = 1, $per_page = 20, $severity = '', $search = '' ) {
 		global $wpdb;
-		$table = $wpdb->prefix . 'maxsafe_events';
+		$table  = $wpdb->prefix . 'maxsafe_events';
+		$offset = ( $page - 1 ) * $per_page;
+		$like   = ! empty( $search ) ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
-		$where = array( '1=1' );
-		$args  = array();
-
-		if ( ! empty( $severity ) ) {
-			$where[] = 'severity = %s';
-			$args[]  = $severity;
-		}
-
-		if ( ! empty( $search ) ) {
-			$where[] = '(message LIKE %s OR component_ref LIKE %s OR ip_address LIKE %s)';
-			$like    = '%' . $wpdb->esc_like( $search ) . '%';
-			$args[]  = $like;
-			$args[]  = $like;
-			$args[]  = $like;
-		}
-
-		$where_clause = implode( ' AND ', $where );
-		$offset       = ( $page - 1 ) * $per_page;
-
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
-		// Count total
-		if ( ! empty( $args ) ) {
-			$total = (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(id) FROM {$wpdb->prefix}maxsafe_events WHERE {$where_clause}", ...$args ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		if ( ! empty( $severity ) && ! empty( $search ) ) {
+			$total = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT COUNT(id) FROM %i WHERE severity = %s AND (message LIKE %s OR component_ref LIKE %s OR ip_address LIKE %s)',
+					$table,
+					$severity,
+					$like,
+					$like,
+					$like
+				)
+			);
+			$rows  = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE severity = %s AND (message LIKE %s OR component_ref LIKE %s OR ip_address LIKE %s) ORDER BY id DESC LIMIT %d OFFSET %d',
+					$table,
+					$severity,
+					$like,
+					$like,
+					$like,
+					$per_page,
+					$offset
+				),
+				ARRAY_A
+			);
+		} elseif ( ! empty( $severity ) ) {
+			$total = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT COUNT(id) FROM %i WHERE severity = %s',
+					$table,
+					$severity
+				)
+			);
+			$rows  = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE severity = %s ORDER BY id DESC LIMIT %d OFFSET %d',
+					$table,
+					$severity,
+					$per_page,
+					$offset
+				),
+				ARRAY_A
+			);
+		} elseif ( ! empty( $search ) ) {
+			$total = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT COUNT(id) FROM %i WHERE (message LIKE %s OR component_ref LIKE %s OR ip_address LIKE %s)',
+					$table,
+					$like,
+					$like,
+					$like
+				)
+			);
+			$rows  = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i WHERE (message LIKE %s OR component_ref LIKE %s OR ip_address LIKE %s) ORDER BY id DESC LIMIT %d OFFSET %d',
+					$table,
+					$like,
+					$like,
+					$like,
+					$per_page,
+					$offset
+				),
+				ARRAY_A
+			);
 		} else {
-			$total = (int) $wpdb->get_var( "SELECT COUNT(id) FROM {$wpdb->prefix}maxsafe_events WHERE 1=1" );
+			$total = (int) $wpdb->get_var(
+				$wpdb->prepare(
+					'SELECT COUNT(id) FROM %i',
+					$table
+				)
+			);
+			$rows  = $wpdb->get_results(
+				$wpdb->prepare(
+					'SELECT * FROM %i ORDER BY id DESC LIMIT %d OFFSET %d',
+					$table,
+					$per_page,
+					$offset
+				),
+				ARRAY_A
+			);
 		}
-
-		// Query records
-		$query_args = array_merge( $args, array( $per_page, $offset ) );
-		$rows       = $wpdb->get_results(
-			$wpdb->prepare(
-				"SELECT * FROM {$wpdb->prefix}maxsafe_events WHERE {$where_clause} ORDER BY id DESC LIMIT %d OFFSET %d",
-				...$query_args
-			),
-			ARRAY_A
-		);
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare, WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
 
 		return array(
 			'items'       => $rows ? $rows : array(),
@@ -114,13 +162,18 @@ class Maxsafe_Event_Logger {
 	 */
 	public static function get_client_ip() {
 		$ip = '';
-		if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
-			$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
-		} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
-			$parts = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
-			$ip    = trim( $parts[0] );
-		} elseif ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
+		if ( ! empty( $_SERVER['REMOTE_ADDR'] ) ) {
 			$ip = sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) );
+		}
+
+		// Only consult proxy headers if explicitly enabled by site configuration.
+		if ( apply_filters( 'maxsafe_trust_proxy_headers', false ) ) {
+			if ( ! empty( $_SERVER['HTTP_CF_CONNECTING_IP'] ) ) {
+				$ip = sanitize_text_field( wp_unslash( $_SERVER['HTTP_CF_CONNECTING_IP'] ) );
+			} elseif ( ! empty( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) {
+				$parts = explode( ',', sanitize_text_field( wp_unslash( $_SERVER['HTTP_X_FORWARDED_FOR'] ) ) );
+				$ip    = trim( $parts[0] );
+			}
 		}
 
 		return filter_var( $ip, FILTER_VALIDATE_IP ) ? $ip : '127.0.0.1';
@@ -134,11 +187,11 @@ class Maxsafe_Event_Logger {
 			return $data;
 		}
 
-		$sensitive_keys = array( 'password', 'pass', 'secret', 'token', 'auth_key', 'nonce', 'salt', 'api_key', 'cookie' );
+		$sensitive_keys = array( 'password', 'pass', 'secret', 'token', 'auth_key', 'nonce', 'salt', 'api_key', 'license_key', 'cookie' );
 		$clean = array();
 
 		foreach ( $data as $k => $v ) {
-			$lower_k = strtolower( $k );
+			$lower_k      = strtolower( (string) $k );
 			$is_sensitive = false;
 			foreach ( $sensitive_keys as $s ) {
 				if ( false !== strpos( $lower_k, $s ) ) {
@@ -168,6 +221,9 @@ class Maxsafe_Event_Logger {
 		if ( empty( $settings ) ) {
 			$settings = get_option( 'wpsecureos_settings', array() );
 		}
+		if ( isset( $settings['enable_login_audit'] ) && empty( $settings['enable_login_audit'] ) ) {
+			return;
+		}
 		$limit    = isset( $settings['rate_limit_login_attempts'] ) ? (int) $settings['rate_limit_login_attempts'] : 5;
 		$lockout  = isset( $settings['rate_limit_lockout_minutes'] ) ? (int) $settings['rate_limit_lockout_minutes'] : 15;
 
@@ -192,6 +248,9 @@ class Maxsafe_Event_Logger {
 		$settings = get_option( 'maxsafe_settings', array() );
 		if ( empty( $settings ) ) {
 			$settings = get_option( 'wpsecureos_settings', array() );
+		}
+		if ( isset( $settings['enable_login_audit'] ) && empty( $settings['enable_login_audit'] ) ) {
+			return false;
 		}
 		$limit    = isset( $settings['rate_limit_login_attempts'] ) ? (int) $settings['rate_limit_login_attempts'] : 5;
 		$fails    = (int) get_transient( 'maxsafe_login_fails_' . md5( $ip ) );

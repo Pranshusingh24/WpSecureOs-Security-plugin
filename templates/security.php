@@ -9,17 +9,17 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$maxsafe_integrity       = MaxSafe_Integrity_Monitor::run_integrity_check();
+$maxsafe_integrity       = MaxSafe_Integrity_Monitor::get_latest_integrity_status();
 $maxsafe_hardening       = MaxSafe_Security_Scanner::run_hardening_checks();
 $maxsafe_vulnerabilities = MaxSafe_Security_Scanner::get_known_vulnerabilities();
 $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 ?>
 
 <!-- 1. WordPress Official Core File Checksums -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-media-code"></span>
 				<?php esc_html_e( 'Official WordPress Core Checksums Integrity', 'maxsafe' ); ?>
 			</h2>
@@ -63,10 +63,10 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 </div>
 
 <!-- 2. Suspicious Executables in Uploads Directory -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-warning"></span>
 				<?php esc_html_e( 'Uploads Directory Executable Signals', 'maxsafe' ); ?>
 			</h2>
@@ -82,11 +82,11 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 	<?php if ( empty( $maxsafe_integrity['suspicious_uploads'] ) ) : ?>
 		<p style="margin:0; font-size:13px; color:#16a34a; display:flex; align-items:center; gap:6px;">
 			<span class="dashicons dashicons-yes-alt"></span>
-			<?php esc_html_e( 'No executable PHP, CGI, or shell scripts found in the public wp-content/uploads/ hierarchy.', 'maxsafe' ); ?>
+			<?php esc_html_e( 'No executable PHP, CGI, or shell scripts found in the configured uploads directory.', 'maxsafe' ); ?>
 		</p>
 	<?php else : ?>
-		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-			<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-uploads-table" style="width:100%;">
+		<div class="maxsafe-table-responsive">
+			<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-uploads-table" style="width:100%;">
 				<thead>
 					<tr>
 						<th data-priority="1"><?php esc_html_e( 'Relative Path', 'maxsafe' ); ?></th>
@@ -98,7 +98,7 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 				<tbody>
 					<?php foreach ( $maxsafe_integrity['suspicious_uploads'] as $maxsafe_s_file ) : ?>
 						<tr>
-							<td class="maxsafe-code-path wpsecureos-code-path">
+							<td class="maxsafe-code-path">
 								<?php echo esc_html( $maxsafe_s_file['path'] ); ?>
 							</td>
 							<td><span class="mono-tag"><?php echo esc_html( size_format( $maxsafe_s_file['size'] ) ); ?></span></td>
@@ -113,15 +113,15 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 </div>
 
 <!-- 3. Vulnerability Intelligence Feed -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-lock"></span>
-				<?php esc_html_e( 'Vulnerability Intelligence Matching', 'maxsafe' ); ?>
+				<?php esc_html_e( 'Built-In Vulnerability Advisory Matching', 'maxsafe' ); ?>
 			</h2>
 			<p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">
-				<?php esc_html_e( 'Correlates your site inventory against known CVE advisories from reputable intelligence providers.', 'maxsafe' ); ?>
+				<?php esc_html_e( 'Correlates your site inventory against the built-in local CVE advisory dataset.', 'maxsafe' ); ?>
 			</p>
 		</div>
 	</div>
@@ -132,8 +132,8 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 			<?php esc_html_e( 'Zero known vulnerabilities currently reported for your active WordPress core and plugin versions.', 'maxsafe' ); ?>
 		</p>
 	<?php else : ?>
-		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-			<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-vulns-table" style="width:100%;">
+		<div class="maxsafe-table-responsive">
+			<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-vulns-table" style="width:100%;">
 				<thead>
 					<tr>
 						<th data-priority="1"><?php esc_html_e( 'Component', 'maxsafe' ); ?></th>
@@ -176,10 +176,10 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 </div>
 
 <!-- 4. Hardening Checks Checklist -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-admin-settings"></span>
 				<?php esc_html_e( 'WordPress Hardening Posture', 'maxsafe' ); ?>
 			</h2>
@@ -189,8 +189,8 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 		</div>
 	</div>
 
-	<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-		<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-hardening-table" style="width:100%;">
+	<div class="maxsafe-table-responsive">
+		<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-hardening-table" style="width:100%;">
 			<thead>
 				<tr>
 					<th data-priority="1"><?php esc_html_e( 'Security Check', 'maxsafe' ); ?></th>

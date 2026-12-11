@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-$maxsafe_test_suite    = class_exists( 'MaxSafe_Smoke_Test_Runner' ) ? MaxSafe_Smoke_Test_Runner::run_smoke_and_health_suite() : array();
+$maxsafe_test_suite    = MaxSafe_Smoke_Test_Runner::get_latest_smoke_status();
 $maxsafe_latest_backup = MaxSafe_Backup_Adapter::get_latest_verified_backup();
 $maxsafe_disk_free     = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : null;
 $maxsafe_disk_free_mb  = null !== $maxsafe_disk_free ? round( $maxsafe_disk_free / 1024 / 1024, 1 ) : 'N/A';
@@ -18,10 +18,10 @@ $maxsafe_php_version   = PHP_VERSION;
 ?>
 
 <!-- 1. Pre-Update Site Health & Runtime Posture -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-heart"></span>
 				<?php esc_html_e( 'Pre-Update Site Health & Runtime Posture', 'maxsafe' ); ?>
 			</h2>
@@ -35,7 +35,7 @@ $maxsafe_php_version   = PHP_VERSION;
 		</span>
 	</div>
 
-	<div class="maxsafe-grid wpsecureos-grid" style="margin-bottom:0;">
+	<div class="maxsafe-grid" style="margin-bottom:0;">
 		<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px;">
 			<div style="font-size:11px; font-weight:700; color:#64748b; text-transform:uppercase; margin-bottom:4px;">
 				<?php esc_html_e( 'Available Disk Space', 'maxsafe' ); ?>
@@ -78,10 +78,10 @@ $maxsafe_php_version   = PHP_VERSION;
 </div>
 
 <!-- 2. Automated Technical Smoke Tests -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-rest-api"></span>
 				<?php esc_html_e( 'Automated Technical Smoke Tests', 'maxsafe' ); ?>
 			</h2>
@@ -91,8 +91,8 @@ $maxsafe_php_version   = PHP_VERSION;
 		</div>
 	</div>
 
-	<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-		<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-smoke-tests-table" style="width:100%;">
+	<div class="maxsafe-table-responsive">
+		<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-smoke-tests-table" style="width:100%;">
 			<thead>
 				<tr>
 					<th data-priority="1"><?php esc_html_e( 'Smoke Test Suite', 'maxsafe' ); ?></th>
@@ -106,11 +106,11 @@ $maxsafe_php_version   = PHP_VERSION;
 					<td><strong><?php esc_html_e( 'WordPress Core REST API Endpoints', 'maxsafe' ); ?></strong></td>
 					<td>
 						<span class="safe-badge <?php echo ! empty( $maxsafe_test_suite['smoke_tests']['rest_api_functional'] ) ? 'badge-clean' : 'badge-critical'; ?>" style="white-space:nowrap;">
-							<?php echo ! empty( $maxsafe_test_suite['smoke_tests']['rest_api_functional'] ) ? '200 OK PASSED' : 'FAILED'; ?>
+							<?php echo ! empty( $maxsafe_test_suite['smoke_tests']['rest_api_functional'] ) ? esc_html__( '200 OK PASSED', 'maxsafe' ) : esc_html__( 'FAILED', 'maxsafe' ); ?>
 						</span>
 					</td>
 					<td>
-						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['rest_api_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['rest_api_ms'] . 'ms' : 'N/A'; ?></span>
+						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['rest_api_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['rest_api_ms'] . 'ms' : esc_html__( 'N/A', 'maxsafe' ); ?></span>
 					</td>
 					<td style="font-size:12px; color:#475569;">
 						<?php esc_html_e( 'Endpoint /wp-json/wp/v2/ responded with HTTP 200 within timeout budget.', 'maxsafe' ); ?>
@@ -120,11 +120,11 @@ $maxsafe_php_version   = PHP_VERSION;
 					<td><strong><?php esc_html_e( 'PHP Error Log Stream Inspection', 'maxsafe' ); ?></strong></td>
 					<td>
 						<span class="safe-badge <?php echo ! empty( $maxsafe_test_suite['smoke_tests']['no_php_fatals'] ) ? 'badge-clean' : 'badge-critical'; ?>" style="white-space:nowrap;">
-							<?php echo ! empty( $maxsafe_test_suite['smoke_tests']['no_php_fatals'] ) ? 'CLEAN (0 Fatals)' : 'FATAL ERRORS DETECTED'; ?>
+							<?php echo ! empty( $maxsafe_test_suite['smoke_tests']['no_php_fatals'] ) ? esc_html__( 'CLEAN (0 Fatals)', 'maxsafe' ) : esc_html__( 'FATAL ERRORS DETECTED', 'maxsafe' ); ?>
 						</span>
 					</td>
 					<td>
-						<span class="mono-tag"><?php echo esc_html( $maxsafe_test_suite['smoke_tests']['error_log_status'] ?? 'Checked' ); ?></span>
+						<span class="mono-tag"><?php echo esc_html( $maxsafe_test_suite['smoke_tests']['error_log_status'] ?? __( 'Checked', 'maxsafe' ) ); ?></span>
 					</td>
 					<td style="font-size:12px; color:#475569;">
 						<?php esc_html_e( 'Checked runtime error_log stream. Zero unhandled fatal or syntax exceptions encountered.', 'maxsafe' ); ?>
@@ -134,11 +134,11 @@ $maxsafe_php_version   = PHP_VERSION;
 					<td><strong><?php esc_html_e( 'Database Connectivity & Query Latency', 'maxsafe' ); ?></strong></td>
 					<td>
 						<span class="safe-badge <?php echo ! empty( $maxsafe_test_suite['smoke_tests']['database_responsive'] ) ? 'badge-clean' : 'badge-critical'; ?>" style="white-space:nowrap;">
-							<?php echo ! empty( $maxsafe_test_suite['smoke_tests']['database_responsive'] ) ? 'RESPONSIVE' : 'UNRESPONSIVE'; ?>
+							<?php echo ! empty( $maxsafe_test_suite['smoke_tests']['database_responsive'] ) ? esc_html__( 'RESPONSIVE', 'maxsafe' ) : esc_html__( 'UNRESPONSIVE', 'maxsafe' ); ?>
 						</span>
 					</td>
 					<td>
-						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['database_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['database_ms'] . 'ms' : 'N/A'; ?></span>
+						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['database_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['database_ms'] . 'ms' : esc_html__( 'N/A', 'maxsafe' ); ?></span>
 					</td>
 					<td style="font-size:12px; color:#475569;">
 						<?php esc_html_e( 'WordPress database connection verified with low query response latency.', 'maxsafe' ); ?>
@@ -148,11 +148,11 @@ $maxsafe_php_version   = PHP_VERSION;
 					<td><strong><?php esc_html_e( 'Administrative Login Endpoint', 'maxsafe' ); ?></strong></td>
 					<td>
 						<span class="safe-badge <?php echo ( isset( $maxsafe_test_suite['smoke_tests']['admin_login_status'] ) && 200 === $maxsafe_test_suite['smoke_tests']['admin_login_status'] ) ? 'badge-clean' : 'badge-medium'; ?>" style="white-space:nowrap;">
-							<?php echo isset( $maxsafe_test_suite['smoke_tests']['admin_login_status'] ) ? (int) $maxsafe_test_suite['smoke_tests']['admin_login_status'] . ' STATUS' : 'CHECKED'; ?>
+							<?php echo isset( $maxsafe_test_suite['smoke_tests']['admin_login_status'] ) ? (int) $maxsafe_test_suite['smoke_tests']['admin_login_status'] . ' ' . esc_html__( 'STATUS', 'maxsafe' ) : esc_html__( 'CHECKED', 'maxsafe' ); ?>
 						</span>
 					</td>
 					<td>
-						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['admin_login_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['admin_login_ms'] . 'ms' : 'N/A'; ?></span>
+						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['admin_login_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['admin_login_ms'] . 'ms' : esc_html__( 'N/A', 'maxsafe' ); ?></span>
 					</td>
 					<td style="font-size:12px; color:#475569;">
 						<?php printf( /* translators: %s: Login URL */ esc_html__( 'Verified administrative login endpoint availability at %s.', 'maxsafe' ), esc_html( wp_login_url() ) ); ?>
@@ -164,10 +164,10 @@ $maxsafe_php_version   = PHP_VERSION;
 </div>
 
 <!-- 3. Critical URL Availability & Response Benchmarks -->
-<div class="maxsafe-panel wpsecureos-panel">
-	<div class="maxsafe-panel-header wpsecureos-panel-header">
+<div class="maxsafe-panel">
+	<div class="maxsafe-panel-header">
 		<div>
-			<h2 class="maxsafe-panel-title wpsecureos-panel-title">
+			<h2 class="maxsafe-panel-title">
 				<span class="dashicons dashicons-admin-site"></span>
 				<?php esc_html_e( 'Critical URL Availability & Response Benchmarks', 'maxsafe' ); ?>
 			</h2>
@@ -178,8 +178,8 @@ $maxsafe_php_version   = PHP_VERSION;
 	</div>
 
 	<?php if ( ! empty( $maxsafe_test_suite['urls_tested'] ) && is_array( $maxsafe_test_suite['urls_tested'] ) ) : ?>
-		<div class="maxsafe-table-responsive wpsecureos-table-responsive">
-			<table class="maxsafe-table wpsecureos-table maxsafe-datatable wpsecureos-datatable display responsive" id="maxsafe-urls-table" style="width:100%;">
+		<div class="maxsafe-table-responsive">
+			<table class="maxsafe-table maxsafe-datatable display responsive" id="maxsafe-urls-table" style="width:100%;">
 				<thead>
 					<tr>
 						<th data-priority="1"><?php esc_html_e( 'Target URL', 'maxsafe' ); ?></th>

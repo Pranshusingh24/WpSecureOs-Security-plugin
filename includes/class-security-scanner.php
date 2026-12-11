@@ -203,14 +203,8 @@ class Maxsafe_Security_Scanner {
 			}
 		}
 
-		$settings = get_option( 'maxsafe_settings', array() );
-		if ( empty( $settings ) ) {
-			$settings = get_option( 'wpsecureos_settings', array() );
-		}
-		$api_key  = isset( $settings['vulnerability_feed_api_key'] ) ? trim( $settings['vulnerability_feed_api_key'] ) : '';
-
-		// If user configured a live API key or endpoint, fetch live; otherwise use curated offline intelligence database.
-		$feed_data = self::fetch_vulnerability_feed( $api_key );
+		// Load built-in curated local CVE dataset.
+		$feed_data = self::fetch_vulnerability_feed();
 
 		// Match feed CVEs against site inventory
 		$inventory = MaxSafe_Inventory::get_inventory();
@@ -245,10 +239,12 @@ class Maxsafe_Security_Scanner {
 	}
 
 	/**
-	 * Provider adapter: Fetch or load vulnerability intelligence.
+	 * Load built-in local vulnerability advisory dataset for WordPress core and plugins.
+	 *
+	 * @return array
 	 */
-	private static function fetch_vulnerability_feed( $api_key = '' ) {
-		// Curated enterprise intelligence database covering known CVEs for popular WordPress ecosystem components.
+	private static function fetch_vulnerability_feed() {
+		// Curated built-in local CVE dataset for WordPress core and popular plugins.
 		return array(
 			'wordpress-core' => array(
 				array(

@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Version-1.2.1-624cff.svg?style=flat-square" alt="Version 1.2.1" />
+  <img src="https://img.shields.io/badge/Version-1.2.2-624cff.svg?style=flat-square" alt="Version 1.2.2" />
   <img src="https://img.shields.io/badge/WordPress-6.2%20--%207.1-0ea5e9.svg?style=flat-square" alt="WordPress 6.2 - 7.1" />
   <img src="https://img.shields.io/badge/PHP-7.4%20|%208.0%20|%208.1%20|%208.2%20|%208.3%20|%208.4-10b981.svg?style=flat-square" alt="PHP 7.4+" />
   <img src="https://img.shields.io/badge/License-GPL--2.0--or--later-purple.svg?style=flat-square" alt="License GPL-2.0-or-later" />
@@ -39,9 +39,9 @@ $$\text{Assess} \longrightarrow \text{Back up} \longrightarrow \text{Preflight} 
 | # | Preview & Screenshot | Description |
 |---|----------------------|-------------|
 | **1** | [Overview Dashboard](assets/images/screenshot-1.png) | Unified telemetry displaying real-time security posture, core checksum verification status, pending updates risk signals, and runtime health. |
-| **2** | [License & Subscription Telemetry](assets/images/screenshot-2.png) | Cryptographic license activation, site quota management, and plan tiers (Free, Pro, Agency, Business). |
-| **3** | [Security & File Integrity](assets/images/screenshot-3.png) | Official WordPress core checksums validation against api.wordpress.org signatures and uploads directory executable script detection. |
-| **4** | [Platform Settings & Integrations](assets/images/screenshot-4.png) | Threat intelligence feed configuration, critical test URL benchmarks, and fleet central control plane pairing. |
+| **2** | [License & Subscription Telemetry](assets/images/screenshot-2.png) | Optional license activation, site quota telemetry, and free full-feature community access. |
+| **3** | [Security & File Integrity](assets/images/screenshot-3.png) | Official WordPress core checksums validation against api.wordpress.org signatures, uploads directory executable script detection, and local core/plugin CVE checks. |
+| **4** | [Platform Settings & Integrations](assets/images/screenshot-4.png) | Critical test URL benchmarks, backup retention policies, login rate limiting, and local central control plane pairing settings. |
 | **5** | [Pre-Update Health & Smoke Tests](assets/images/screenshot-5.png) | Environmental preflight benchmarks (disk space, PHP memory, latest backup) and automated technical smoke tests (REST API, PHP error log, login endpoint, latency). |
 | **6** | [Explainable Update Risk Assessment](assets/images/screenshot-6.png) | Multi-factor risk engine showing Security Urgency, Deployment Confidence, granular risk factors, and guided safe deployment workflows. |
 
@@ -72,10 +72,10 @@ $$\text{Assess} \longrightarrow \text{Back up} \longrightarrow \text{Preflight} 
 - Dual validation: tests zip archive readability and verifies SHA-256 integrity checksums prior to approving an update.
 - Actionable disaster recovery runbooks documenting exact restore steps in the event of hardware or host failures.
 
-### 6. Dual Authorization & Cryptographic Invariants
-- Dual security gate: all administrative tasks require explicit WordPress capabilities (7 custom roles) and CSRF nonce verification.
-- Tamper-evident licensing using Ed25519 & HMAC-SHA256 signatures with a 7-day offline grace period.
-- **Security Invariant:** Emergency recovery runbooks and file integrity scans remain permanently active even if a license expires.
+### 6. Dual Authorization & Access Control
+- Dual security gate: all administrative tasks require explicit WordPress capabilities (7 custom capabilities) and CSRF nonce verification.
+- Optional license management with a 7-day offline grace period for sites using an optional license key.
+- **Security Invariant:** All features, emergency recovery runbooks, and file integrity scans remain 100% free and active.
 
 ---
 
@@ -89,7 +89,7 @@ maxsafe/
 │   ├── css/
 │   ├── js/
 │   ├── vendor/
-│   │   └── datatables/         # DataTables v2.2.2 & Responsive v3.0.4
+│   │   └── datatables/         # DataTables v3.1.6 & Responsive v4.1.1
 │   └── images/
 │       ├── banner-772x250.png   # WP.org directory standard banner
 │       ├── banner-1544x500.png  # WP.org directory retina banner

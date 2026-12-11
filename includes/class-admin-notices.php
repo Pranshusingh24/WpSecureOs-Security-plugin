@@ -39,7 +39,7 @@ class Maxsafe_Admin_Notices {
 
 		if ( $critical_count > 0 && ! in_array( 'critical_vuln_notice', $dismissed, true ) ) {
 			?>
-			<div class="notice notice-error is-dismissible maxsafe-admin-notice wpsecureos-admin-notice" data-notice-id="critical_vuln_notice">
+			<div class="notice notice-error is-dismissible maxsafe-admin-notice" data-notice-id="critical_vuln_notice">
 				<div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; padding: 6px 0;">
 					<div>
 						<strong style="color: #ef4444; text-transform: uppercase; letter-spacing: 0.05em; font-size: 11px; margin-right: 8px;">[MaxSafe Alert]</strong>
@@ -67,7 +67,7 @@ class Maxsafe_Admin_Notices {
 		$php_info = MaxSafe_Php_Advisor::analyze_current_runtime();
 		if ( 'EOL' === $php_info['status'] && ! in_array( 'php_eol_notice', $dismissed, true ) ) {
 			?>
-			<div class="notice notice-warning is-dismissible maxsafe-admin-notice wpsecureos-admin-notice" data-notice-id="php_eol_notice">
+			<div class="notice notice-warning is-dismissible maxsafe-admin-notice" data-notice-id="php_eol_notice">
 				<p>
 					<strong style="color: #f97316;">[MaxSafe Advisor]</strong>
 					<?php

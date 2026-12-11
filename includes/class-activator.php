@@ -28,7 +28,9 @@ class Maxsafe_Activator {
 		global $wpdb;
 
 		$charset_collate = $wpdb->get_charset_collate();
-		require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		if ( ! function_exists( 'dbDelta' ) ) {
+			require_once ABSPATH . 'wp-admin/includes/upgrade.php';
+		}
 
 		// Migrate legacy wpsecureos tables if they exist
 		$legacy_tables = array(
@@ -38,17 +40,17 @@ class Maxsafe_Activator {
 			'wpsecureos_integrity' => 'maxsafe_integrity',
 			'wpsecureos_backups'   => 'maxsafe_backups',
 		);
-		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 		foreach ( $legacy_tables as $old_name => $new_name ) {
 			$old_table = preg_replace( '/[^a-zA-Z0-9_]/', '', $wpdb->prefix . $old_name );
 			$new_table = preg_replace( '/[^a-zA-Z0-9_]/', '', $wpdb->prefix . $new_name );
 			$has_old   = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $old_table ) );
 			$has_new   = $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $new_table ) );
 			if ( $has_old === $old_table && $has_new !== $new_table ) {
-				$wpdb->query( "RENAME TABLE `{$old_table}` TO `{$new_table}`" );
+				$wpdb->query( $wpdb->prepare( 'RENAME TABLE %i TO %i', $old_table, $new_table ) );
 			}
 		}
-		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange, WordPress.DB.PreparedSQL.InterpolatedNotPrepared, PluginCheck.Security.DirectDB.UnescapedDBParameter
+		// phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.DirectDatabaseQuery.SchemaChange
 
 		// 1. Audit and security events log.
 		$table_events = $wpdb->prefix . 'maxsafe_events';
@@ -137,7 +139,7 @@ class Maxsafe_Activator {
 		) {$charset_collate};";
 		dbDelta( $sql_backups );
 
-		update_option( 'maxsafe_db_version', '1.0.0' );
+		update_option( 'maxsafe_db_version', defined( 'MAXSAFE_VERSION' ) ? MAXSAFE_VERSION : '1.2.2' );
 	}
 
 	/**
@@ -149,17 +151,12 @@ class Maxsafe_Activator {
 			$legacy_settings = get_option( 'wpsecureos_settings' );
 			if ( ! empty( $legacy_settings ) && is_array( $legacy_settings ) ) {
 				if ( isset( $legacy_settings['backup_storage_path'] ) && 'wp-content/uploads/wpsecureos-backups' === $legacy_settings['backup_storage_path'] ) {
-					$legacy_settings['backup_storage_path'] = 'wp-content/uploads/maxsafe-backups';
+					$legacy_settings['backup_storage_path'] = 'maxsafe-backups';
 				}
 				update_option( 'maxsafe_settings', $legacy_settings );
 			} else {
 				$defaults = array(
-					'vulnerability_feed_provider' => 'wpscan_compatible',
-					'vulnerability_feed_api_key'  => '',
 					'backup_retention_count'      => 5,
-					'backup_storage_path'         => 'wp-content/uploads/maxsafe-backups',
-					'staging_mode'                => 'simulated_local',
-					'visual_diff_threshold'       => 0.05,
 					'critical_urls'               => array(
 						home_url( '/' ),
 						wp_login_url(),

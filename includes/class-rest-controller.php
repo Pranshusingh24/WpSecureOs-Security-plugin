@@ -49,6 +49,13 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( __CLASS__, 'get_updates' ),
 					'permission_callback' => array( __CLASS__, 'check_view_permission' ),
+					'args'                => array(
+						'force' => array(
+							'type'              => 'boolean',
+							'default'           => false,
+							'sanitize_callback' => 'rest_sanitize_boolean',
+						),
+					),
 				)
 			);
 
@@ -60,6 +67,24 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( __CLASS__, 'orchestrate_update' ),
 					'permission_callback' => array( __CLASS__, 'check_prepare_permission' ),
+					'args'                => array(
+						'component_type' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'enum'              => array( 'core', 'plugin', 'theme' ),
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'slug'           => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'new_version'    => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				)
 			);
 
@@ -71,6 +96,13 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( __CLASS__, 'approve_update' ),
 					'permission_callback' => array( __CLASS__, 'check_approve_permission' ),
+					'args'                => array(
+						'idempotency_key' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				)
 			);
 
@@ -82,6 +114,18 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( __CLASS__, 'emergency_override' ),
 					'permission_callback' => array( __CLASS__, 'check_approve_permission' ),
+					'args'                => array(
+						'idempotency_key' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'reason'          => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_textarea_field',
+						),
+					),
 				)
 			);
 
@@ -93,6 +137,14 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( __CLASS__, 'create_backup' ),
 					'permission_callback' => array( __CLASS__, 'check_prepare_permission' ),
+					'args'                => array(
+						'backup_type' => array(
+							'type'              => 'string',
+							'default'           => 'full',
+							'enum'              => array( 'full', 'db_only', 'files_only' ),
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				)
 			);
 
@@ -104,6 +156,32 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( __CLASS__, 'get_logs' ),
 					'permission_callback' => array( __CLASS__, 'check_view_security_permission' ),
+					'args'                => array(
+						'page'     => array(
+							'type'              => 'integer',
+							'default'           => 1,
+							'minimum'           => 1,
+							'sanitize_callback' => 'absint',
+						),
+						'per_page' => array(
+							'type'              => 'integer',
+							'default'           => 20,
+							'minimum'           => 1,
+							'maximum'           => 100,
+							'sanitize_callback' => 'absint',
+						),
+						'severity' => array(
+							'type'              => 'string',
+							'default'           => '',
+							'enum'              => array( '', 'low', 'medium', 'high', 'critical' ),
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+						'search'   => array(
+							'type'              => 'string',
+							'default'           => '',
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				)
 			);
 
@@ -126,6 +204,13 @@ class Maxsafe_Rest_Controller {
 					'methods'             => WP_REST_Server::CREATABLE,
 					'callback'            => array( __CLASS__, 'activate_license' ),
 					'permission_callback' => array( __CLASS__, 'check_manage_settings_permission' ),
+					'args'                => array(
+						'license_key' => array(
+							'type'              => 'string',
+							'required'          => true,
+							'sanitize_callback' => 'sanitize_text_field',
+						),
+					),
 				)
 			);
 
@@ -168,9 +253,12 @@ class Maxsafe_Rest_Controller {
 
 	// Route Callbacks
 	public static function get_status( $request ) {
-		$inventory = MaxSafe_Inventory::get_inventory();
+		$inventory     = MaxSafe_Inventory::get_inventory();
 		$latest_backup = MaxSafe_Backup_Adapter::get_latest_verified_backup();
-		$php_info = MaxSafe_Php_Advisor::analyze_current_runtime();
+		if ( is_array( $latest_backup ) ) {
+			unset( $latest_backup['file_path'] );
+		}
+		$php_info      = MaxSafe_Php_Advisor::analyze_current_runtime();
 
 		return rest_ensure_response(
 			array(
@@ -196,7 +284,7 @@ class Maxsafe_Rest_Controller {
 	}
 
 	public static function get_updates( $request ) {
-		$force = (bool) $request->get_param( 'force' );
+		$force   = rest_sanitize_boolean( $request->get_param( 'force' ) );
 		$updates = MaxSafe_Update_Provider::get_updates_with_assessment( $force );
 
 		return rest_ensure_response(
@@ -208,12 +296,16 @@ class Maxsafe_Rest_Controller {
 	}
 
 	public static function orchestrate_update( $request ) {
-		$type    = sanitize_text_field( $request->get_param( 'component_type' ) );
-		$slug    = sanitize_text_field( $request->get_param( 'slug' ) );
-		$version = sanitize_text_field( $request->get_param( 'new_version' ) );
+		$type    = sanitize_text_field( (string) $request->get_param( 'component_type' ) );
+		$slug    = sanitize_text_field( (string) $request->get_param( 'slug' ) );
+		$version = sanitize_text_field( (string) $request->get_param( 'new_version' ) );
 
 		if ( empty( $type ) || empty( $slug ) || empty( $version ) ) {
 			return new WP_Error( 'missing_params', __( 'component_type, slug, and new_version are required.', 'maxsafe' ), array( 'status' => 400 ) );
+		}
+
+		if ( ! in_array( $type, array( 'core', 'plugin', 'theme' ), true ) ) {
+			return new WP_Error( 'invalid_type', __( 'Invalid component_type. Expected core, plugin, or theme.', 'maxsafe' ), array( 'status' => 400 ) );
 		}
 
 		$result = MaxSafe_Test_Runner::start_safe_update_pipeline( $type, $slug, $version );
@@ -221,7 +313,7 @@ class Maxsafe_Rest_Controller {
 	}
 
 	public static function approve_update( $request ) {
-		$key = sanitize_text_field( $request->get_param( 'idempotency_key' ) );
+		$key = sanitize_text_field( (string) $request->get_param( 'idempotency_key' ) );
 		if ( empty( $key ) ) {
 			return new WP_Error( 'missing_key', __( 'idempotency_key is required.', 'maxsafe' ), array( 'status' => 400 ) );
 		}
@@ -231,8 +323,8 @@ class Maxsafe_Rest_Controller {
 	}
 
 	public static function emergency_override( $request ) {
-		$key    = sanitize_text_field( $request->get_param( 'idempotency_key' ) );
-		$reason = sanitize_textarea_field( $request->get_param( 'reason' ) );
+		$key    = sanitize_text_field( (string) $request->get_param( 'idempotency_key' ) );
+		$reason = sanitize_textarea_field( (string) $request->get_param( 'reason' ) );
 
 		if ( empty( $key ) || empty( $reason ) ) {
 			return new WP_Error( 'missing_fields', __( 'idempotency_key and documented reason are required.', 'maxsafe' ), array( 'status' => 400 ) );
@@ -243,9 +335,13 @@ class Maxsafe_Rest_Controller {
 	}
 
 	public static function create_backup( $request ) {
-		$type = sanitize_text_field( $request->get_param( 'backup_type' ) );
+		$type = sanitize_text_field( (string) $request->get_param( 'backup_type' ) );
 		if ( empty( $type ) ) {
 			$type = 'full';
+		}
+
+		if ( ! in_array( $type, array( 'full', 'db_only', 'files_only' ), true ) ) {
+			return new WP_Error( 'invalid_backup_type', __( 'Invalid backup_type specified.', 'maxsafe' ), array( 'status' => 400 ) );
 		}
 
 		$result = MaxSafe_Backup_Adapter::create_backup( $type );
@@ -255,26 +351,40 @@ class Maxsafe_Rest_Controller {
 	public static function get_logs( $request ) {
 		$page     = (int) $request->get_param( 'page' );
 		$per_page = (int) $request->get_param( 'per_page' );
-		$severity = sanitize_text_field( $request->get_param( 'severity' ) );
-		$search   = sanitize_text_field( $request->get_param( 'search' ) );
+		$severity = sanitize_text_field( (string) $request->get_param( 'severity' ) );
+		$search   = sanitize_text_field( (string) $request->get_param( 'search' ) );
 
-		if ( $page < 1 ) $page = 1;
-		if ( $per_page < 1 || $per_page > 100 ) $per_page = 20;
+		if ( $page < 1 ) {
+			$page = 1;
+		}
+		if ( $per_page < 1 || $per_page > 100 ) {
+			$per_page = 20;
+		}
+		if ( ! in_array( $severity, array( '', 'low', 'medium', 'high', 'critical' ), true ) ) {
+			$severity = '';
+		}
 
 		$logs = MaxSafe_Event_Logger::get_events( $page, $per_page, $severity, $search );
 		return rest_ensure_response( $logs );
 	}
 
 	public static function get_license( $request ) {
-		$license = MaxSafe_License_Manager::get_license();
-		return rest_ensure_response( array(
-			'success' => true,
-			'license' => $license,
-		) );
+		// Return only non-sensitive license status fields; never expose license_key or activation_token on dashboard view.
+		$license = MaxSafe_License_Manager::get_public_license_status();
+		return rest_ensure_response(
+			array(
+				'success' => true,
+				'license' => $license,
+			)
+		);
 	}
 
 	public static function activate_license( $request ) {
-		$key    = sanitize_text_field( $request->get_param( 'license_key' ) );
+		$key = sanitize_text_field( (string) $request->get_param( 'license_key' ) );
+		if ( empty( $key ) ) {
+			return new WP_Error( 'missing_license_key', __( 'license_key is required.', 'maxsafe' ), array( 'status' => 400 ) );
+		}
+
 		$result = MaxSafe_License_Manager::activate( $key );
 		$status = ! empty( $result['success'] ) ? 200 : 400;
 		return new WP_REST_Response( $result, $status );

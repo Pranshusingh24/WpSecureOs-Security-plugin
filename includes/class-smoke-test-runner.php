@@ -12,6 +12,22 @@ if ( ! defined( 'ABSPATH' ) ) {
 class Maxsafe_Smoke_Test_Runner {
 
 	/**
+	 * Retrieve cached smoke & health snapshot for passive view rendering.
+	 *
+	 * @param bool $force_refresh Bypass short-lived cache.
+	 * @return array
+	 */
+	public static function get_latest_smoke_status( $force_refresh = false ) {
+		if ( ! $force_refresh ) {
+			$cached = get_transient( 'maxsafe_smoke_snapshot' );
+			if ( false !== $cached && is_array( $cached ) ) {
+				return $cached;
+			}
+		}
+		return self::run_smoke_and_health_suite();
+	}
+
+	/**
 	 * Run comprehensive smoke test and environmental health suite.
 	 *
 	 * @param array $urls Optional list of critical URLs to test.
@@ -65,12 +81,33 @@ class Maxsafe_Smoke_Test_Runner {
 			&& ! empty( $smoke_summary['no_php_fatals'] )
 			&& ! empty( $smoke_summary['database_responsive'] );
 
-		return array(
+		$result = array(
 			'tested_at'     => current_time( 'mysql' ),
 			'urls_tested'   => $urls_tested,
 			'smoke_tests'   => $smoke_summary,
 			'overall_pass'  => $overall_pass,
 		);
+
+		set_transient( 'maxsafe_smoke_snapshot', $result, 5 * MINUTE_IN_SECONDS );
+
+		return $result;
+	}
+
+	/**
+	 * Determine whether SSL verification should be relaxed for local loopback requests.
+	 *
+	 * @param string $url Target URL.
+	 * @return bool
+	 */
+	private static function should_verify_ssl( $url ) {
+		$target_host = wp_parse_url( $url, PHP_URL_HOST );
+		$site_host   = wp_parse_url( home_url(), PHP_URL_HOST );
+
+		if ( $target_host && $site_host && 0 === strcasecmp( $target_host, $site_host ) ) {
+			return apply_filters( 'https_local_ssl_verify', false );
+		}
+
+		return true;
 	}
 
 	/**
@@ -80,12 +117,20 @@ class Maxsafe_Smoke_Test_Runner {
 	 * @return array
 	 */
 	public static function check_url_availability( $url ) {
+		if ( ! wp_http_validate_url( $url ) ) {
+			return array(
+				'status_code' => 400,
+				'time_ms'     => 0,
+				'error'       => __( 'Invalid URL provided for availability check.', 'maxsafe' ),
+			);
+		}
+
 		$start = microtime( true );
 		$resp  = wp_remote_get(
 			$url,
 			array(
 				'timeout'     => 10,
-				'sslverify'   => false,
+				'sslverify'   => self::should_verify_ssl( $url ),
 				'redirection' => 3,
 				'user-agent'  => 'MaxSafe-HealthMonitor/' . MAXSAFE_VERSION . '; ' . home_url(),
 			)
@@ -120,7 +165,7 @@ class Maxsafe_Smoke_Test_Runner {
 			$rest_url,
 			array(
 				'timeout'    => 5,
-				'sslverify'  => false,
+				'sslverify'  => self::should_verify_ssl( $rest_url ),
 				'user-agent' => 'MaxSafe-HealthMonitor/' . MAXSAFE_VERSION,
 			)
 		);
@@ -132,9 +177,11 @@ class Maxsafe_Smoke_Test_Runner {
 		$error_log_path = ini_get( 'error_log' );
 		$log_status     = 'not_configured';
 
-		if ( $error_log_path && file_exists( $error_log_path ) && is_readable( $error_log_path ) ) {
+		if ( $error_log_path && 'syslog' !== $error_log_path && ( false !== strpos( $error_log_path, '/' ) || false !== strpos( $error_log_path, '\\' ) ) && file_exists( $error_log_path ) && is_readable( $error_log_path ) ) {
 			$log_status    = 'readable';
-			$recent_errors = file_get_contents( $error_log_path, false, null, -4096 );
+			$log_size      = filesize( $error_log_path );
+			$offset        = ( false !== $log_size && $log_size > 4096 ) ? ( $log_size - 4096 ) : 0;
+			$recent_errors = file_get_contents( $error_log_path, false, null, $offset, 4096 );
 			if ( false !== $recent_errors ) {
 				if ( false !== stripos( $recent_errors, 'Fatal error' )
 					|| false !== stripos( $recent_errors, 'Parse error' )
