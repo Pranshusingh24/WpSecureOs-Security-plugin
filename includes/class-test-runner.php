@@ -133,9 +133,9 @@ class Maxsafe_Test_Runner {
 	 * @return array
 	 */
 	public static function run_preflight_checks( $type, $slug, $new_version ) {
-		// Check disk space
-		$disk_free = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : null;
-		if ( null !== $disk_free && $disk_free < 50 * 1024 * 1024 ) { // 50MB minimum
+		// Check disk space (disk_free_space returns false when restricted by hosting).
+		$disk_free = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : false;
+		if ( false !== $disk_free && null !== $disk_free && $disk_free < 50 * 1024 * 1024 ) { // 50MB minimum
 			return array(
 				'passed' => false,
 				'error'  => __( 'Preflight failed: Low server disk space (< 50MB available).', 'maxsafe' ),
@@ -147,7 +147,7 @@ class Maxsafe_Test_Runner {
 
 		return array(
 			'passed'           => true,
-			'disk_space_bytes' => $disk_free,
+			'disk_space_bytes' => ( false !== $disk_free ) ? $disk_free : null,
 			'memory'           => $memory,
 		);
 	}
@@ -195,7 +195,13 @@ class Maxsafe_Test_Runner {
 		}
 
 		// Execute production rollout using WordPress official update upgrader
-		$payload       = json_decode( $job['payload_json'], true );
+		$payload = json_decode( $job['payload_json'], true );
+		if ( ! is_array( $payload ) || empty( $payload['component_type'] ) || empty( $payload['slug'] ) ) {
+			return array(
+				'success' => false,
+				'message' => __( 'Update job payload is invalid or corrupted.', 'maxsafe' ),
+			);
+		}
 		$deploy_status = self::execute_wordpress_update( $payload['component_type'], $payload['slug'] );
 
 		// Run post-deploy verification
@@ -211,10 +217,16 @@ class Maxsafe_Test_Runner {
 			array(
 				'status'       => $final_state,
 				'current_step' => $final_state,
+				'result_json'  => wp_json_encode(
+					array(
+						'deploy_status' => $deploy_status,
+						'post_verify'   => $post_verify,
+					)
+				),
 				'updated_at'   => current_time( 'mysql' ),
 			),
 			array( 'idempotency_key' => $idempotency_key ),
-			array( '%s', '%s', '%s' ),
+			array( '%s', '%s', '%s', '%s' ),
 			array( '%s' )
 		);
 
@@ -295,72 +307,79 @@ class Maxsafe_Test_Runner {
 		$skin = new Automatic_Upgrader_Skin();
 
 		// Buffer any stray output from third-party upgrader hooks so JSON responses stay valid.
+		$ob_level = ob_get_level();
 		ob_start();
+		$result = false;
 
-		switch ( $type ) {
-			case 'plugin':
-				if ( ! function_exists( 'get_plugins' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/plugin.php';
-				}
-				$plugin_target = $slug;
-				$all_plugins   = get_plugins();
-				if ( ! isset( $all_plugins[ $plugin_target ] ) ) {
-					foreach ( array_keys( $all_plugins ) as $plugin_file ) {
-						if ( dirname( $plugin_file ) === $slug || sanitize_title( $all_plugins[ $plugin_file ]['Name'] ) === $slug ) {
-							$plugin_target = $plugin_file;
-							break;
+		try {
+			switch ( $type ) {
+				case 'plugin':
+					if ( ! function_exists( 'get_plugins' ) ) {
+						require_once ABSPATH . 'wp-admin/includes/plugin.php';
+					}
+					$plugin_target = $slug;
+					$all_plugins   = get_plugins();
+					if ( ! isset( $all_plugins[ $plugin_target ] ) ) {
+						foreach ( array_keys( $all_plugins ) as $plugin_file ) {
+							if ( dirname( $plugin_file ) === $slug || sanitize_title( $all_plugins[ $plugin_file ]['Name'] ) === $slug ) {
+								$plugin_target = $plugin_file;
+								break;
+							}
 						}
 					}
-				}
-				$upgrader = new Plugin_Upgrader( $skin );
-				$result   = $upgrader->upgrade( $plugin_target );
-				break;
+					$upgrader = new Plugin_Upgrader( $skin );
+					$result   = $upgrader->upgrade( $plugin_target );
+					break;
 
-			case 'theme':
-				$upgrader = new Theme_Upgrader( $skin );
-				$result   = $upgrader->upgrade( $slug );
-				break;
+				case 'theme':
+					$upgrader = new Theme_Upgrader( $skin );
+					$result   = $upgrader->upgrade( $slug );
+					break;
 
-			case 'core':
-				if ( ! function_exists( 'get_core_updates' ) ) {
-					require_once ABSPATH . 'wp-admin/includes/update.php';
-				}
-				$updates = get_core_updates();
-				$offer   = false;
-				if ( is_array( $updates ) ) {
-					foreach ( $updates as $candidate ) {
-						if ( isset( $candidate->response ) && 'upgrade' === $candidate->response ) {
-							$offer = $candidate;
-							break;
+				case 'core':
+					if ( ! function_exists( 'get_core_updates' ) ) {
+						require_once ABSPATH . 'wp-admin/includes/update.php';
+					}
+					global $wp_version;
+					$updates = get_core_updates();
+					$offer   = false;
+					if ( is_array( $updates ) ) {
+						foreach ( $updates as $candidate ) {
+							if ( isset( $candidate->response, $candidate->current )
+								&& 'upgrade' === $candidate->response
+								&& version_compare( $candidate->current, $wp_version, '>' ) ) {
+								$offer = $candidate;
+								break;
+							}
 						}
 					}
-				}
 
-				if ( ! $offer ) {
-					ob_end_clean();
+					if ( ! $offer ) {
+						return array(
+							'success' => false,
+							'message' => __( 'No WordPress core update offer available.', 'maxsafe' ),
+						);
+					}
+
+					$upgrader = new Core_Upgrader( $skin );
+					$result   = $upgrader->upgrade( $offer );
+					break;
+
+				default:
 					return array(
 						'success' => false,
-						'message' => __( 'No WordPress core update offer available.', 'maxsafe' ),
+						'message' => sprintf(
+							/* translators: %s: Component type */
+							__( 'Unsupported component type for upgrade: %s', 'maxsafe' ),
+							esc_html( $type )
+						),
 					);
-				}
-
-				$upgrader = new Core_Upgrader( $skin );
-				$result   = $upgrader->upgrade( $offer );
-				break;
-
-			default:
+			}
+		} finally {
+			while ( ob_get_level() > $ob_level ) {
 				ob_end_clean();
-				return array(
-					'success' => false,
-					'message' => sprintf(
-						/* translators: %s: Component type */
-						__( 'Unsupported component type for upgrade: %s', 'maxsafe' ),
-						esc_html( $type )
-					),
-				);
+			}
 		}
-
-		ob_end_clean();
 
 		// Check for upgrader skin errors.
 		$skin_errors = $skin->get_errors();

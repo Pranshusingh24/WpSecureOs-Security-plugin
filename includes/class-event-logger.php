@@ -62,7 +62,9 @@ class Maxsafe_Event_Logger {
 	public static function get_events( $page = 1, $per_page = 20, $severity = '', $search = '' ) {
 		global $wpdb;
 		$table  = $wpdb->prefix . 'maxsafe_events';
-		$offset = ( $page - 1 ) * $per_page;
+		$page     = max( 1, (int) $page );
+		$per_page = max( 1, min( 100, (int) $per_page ) );
+		$offset   = ( $page - 1 ) * $per_page;
 		$like   = ! empty( $search ) ? '%' . $wpdb->esc_like( $search ) . '%' : '';
 
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
@@ -232,12 +234,13 @@ class Maxsafe_Event_Logger {
 		$fails++;
 		set_transient( $transient_key, $fails, $lockout * MINUTE_IN_SECONDS );
 
+		$clean_username = sanitize_text_field( (string) $username );
 		self::log_event(
 			'login_failed',
 			( $fails >= $limit ) ? 'high' : 'low',
 			'Authentication',
-			sprintf( 'Failed login attempt for username: %s (Failure count: %d)', sanitize_text_field( $username ), $fails ),
-			array( 'username' => $username, 'failure_count' => $fails )
+			sprintf( 'Failed login attempt for username: %s (Failure count: %d)', $clean_username, $fails ),
+			array( 'username' => $clean_username, 'failure_count' => $fails )
 		);
 	}
 

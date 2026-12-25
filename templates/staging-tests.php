@@ -11,8 +11,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 
 $maxsafe_test_suite    = MaxSafe_Smoke_Test_Runner::get_latest_smoke_status();
 $maxsafe_latest_backup = MaxSafe_Backup_Adapter::get_latest_verified_backup();
-$maxsafe_disk_free     = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : null;
-$maxsafe_disk_free_mb  = null !== $maxsafe_disk_free ? round( $maxsafe_disk_free / 1024 / 1024, 1 ) : 'N/A';
+$maxsafe_disk_free     = function_exists( 'disk_free_space' ) ? @disk_free_space( ABSPATH ) : false;
+$maxsafe_disk_free_mb  = ( false !== $maxsafe_disk_free && null !== $maxsafe_disk_free ) ? round( $maxsafe_disk_free / 1024 / 1024, 1 ) : 'N/A';
 $maxsafe_memory_limit  = ini_get( 'memory_limit' );
 $maxsafe_php_version   = PHP_VERSION;
 ?>
@@ -42,7 +42,7 @@ $maxsafe_php_version   = PHP_VERSION;
 			</div>
 			<div style="font-size:14px; font-weight:600; color:#0f172a; display:flex; align-items:center; gap:6px;">
 				<span class="dashicons dashicons-database" style="color:#0ea5e9;"></span>
-				<?php echo esc_html( $maxsafe_disk_free_mb ); ?> <?php esc_html_e( 'MB Free', 'maxsafe' ); ?>
+				<?php echo esc_html( $maxsafe_disk_free_mb ); ?><?php echo ( 'N/A' !== $maxsafe_disk_free_mb ) ? ' ' . esc_html__( 'MB Free', 'maxsafe' ) : ''; ?>
 			</div>
 			<div style="font-size:12px; color:#64748b; margin-top:4px;">
 				<?php esc_html_e( 'Minimum 50MB required for verified update backups.', 'maxsafe' ); ?>
@@ -113,7 +113,17 @@ $maxsafe_php_version   = PHP_VERSION;
 						<span class="mono-tag"><?php echo isset( $maxsafe_test_suite['smoke_tests']['rest_api_ms'] ) ? (int) $maxsafe_test_suite['smoke_tests']['rest_api_ms'] . 'ms' : esc_html__( 'N/A', 'maxsafe' ); ?></span>
 					</td>
 					<td style="font-size:12px; color:#475569;">
-						<?php esc_html_e( 'Endpoint /wp-json/wp/v2/ responded with HTTP 200 within timeout budget.', 'maxsafe' ); ?>
+						<?php
+						if ( ! empty( $maxsafe_test_suite['smoke_tests']['rest_api_functional'] ) ) {
+							esc_html_e( 'Endpoint /wp-json/wp/v2/ responded with HTTP 200 within timeout budget.', 'maxsafe' );
+						} else {
+							printf(
+								/* translators: %d: HTTP status code */
+								esc_html__( 'Endpoint /wp-json/wp/v2/ returned HTTP %d.', 'maxsafe' ),
+								isset( $maxsafe_test_suite['smoke_tests']['rest_api_code'] ) ? (int) $maxsafe_test_suite['smoke_tests']['rest_api_code'] : 0
+							);
+						}
+						?>
 					</td>
 				</tr>
 				<tr>
@@ -127,7 +137,15 @@ $maxsafe_php_version   = PHP_VERSION;
 						<span class="mono-tag"><?php echo esc_html( $maxsafe_test_suite['smoke_tests']['error_log_status'] ?? __( 'Checked', 'maxsafe' ) ); ?></span>
 					</td>
 					<td style="font-size:12px; color:#475569;">
-						<?php esc_html_e( 'Checked runtime error_log stream. Zero unhandled fatal or syntax exceptions encountered.', 'maxsafe' ); ?>
+						<?php
+						if ( empty( $maxsafe_test_suite['smoke_tests']['no_php_fatals'] ) ) {
+							esc_html_e( 'Recent PHP fatal, parse, or uncaught errors were found in the server error log. Inspect before updating.', 'maxsafe' );
+						} elseif ( isset( $maxsafe_test_suite['smoke_tests']['error_log_status'] ) && 'not_configured' === $maxsafe_test_suite['smoke_tests']['error_log_status'] ) {
+							esc_html_e( 'No readable PHP error_log file path is configured on this server.', 'maxsafe' );
+						} else {
+							esc_html_e( 'Checked runtime error_log stream. Zero unhandled fatal or syntax exceptions encountered.', 'maxsafe' );
+						}
+						?>
 					</td>
 				</tr>
 				<tr>

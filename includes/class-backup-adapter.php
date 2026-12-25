@@ -57,7 +57,11 @@ class Maxsafe_Backup_Adapter {
 		}
 
 		$entropy     = function_exists( 'wp_generate_password' ) ? wp_generate_password( 12, false, false ) : substr( hash( 'sha256', uniqid( '', true ) ), 0, 12 );
-		$backup_name = 'backup-' . sanitize_file_name( get_bloginfo( 'name' ) ) . '-' . gmdate( 'Y-m-d-His' ) . '-' . $entropy . '.zip';
+		$site_slug   = sanitize_file_name( get_bloginfo( 'name' ) );
+		if ( '' === $site_slug ) {
+			$site_slug = 'site';
+		}
+		$backup_name = 'backup-' . $site_slug . '-' . gmdate( 'Y-m-d-His' ) . '-' . $entropy . '.zip';
 		$zip_path    = $backup_dir . '/' . $backup_name;
 
 		$zip = new ZipArchive();
@@ -261,6 +265,12 @@ class Maxsafe_Backup_Adapter {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.SchemaChange -- Reading table DDL for SQL backup export; does not modify database schema.
 			$create_table = $wpdb->get_row( $wpdb->prepare( 'SHOW CREATE TABLE %i', $table ), ARRAY_N );
 			if ( ! empty( $create_table[1] ) ) {
+				$is_view = ( 0 === stripos( ltrim( $create_table[1] ), 'CREATE ' ) && false !== stripos( substr( $create_table[1], 0, 120 ), ' VIEW ' ) );
+				if ( $is_view ) {
+					$dump .= "DROP VIEW IF EXISTS `{$table}`;\n";
+					$dump .= $create_table[1] . ";\n\n";
+					continue;
+				}
 				$dump .= "DROP TABLE IF EXISTS `{$table}`;\n";
 				$dump .= $create_table[1] . ";\n\n";
 			}

@@ -89,10 +89,12 @@ $maxsafe_integrity = MaxSafe_Integrity_Monitor::get_latest_integrity_status();
 		<div class="maxsafe-kpi-desc">
 			<?php
 			if ( $maxsafe_latest_backup ) {
+				$maxsafe_backup_dt = date_create_immutable_from_format( 'Y-m-d H:i:s', $maxsafe_latest_backup['created_at'], wp_timezone() );
+				$maxsafe_backup_ts = $maxsafe_backup_dt ? $maxsafe_backup_dt->getTimestamp() : strtotime( $maxsafe_latest_backup['created_at'] );
 				printf(
 					/* translators: %s: Human time diff */
 					esc_html__( 'Created %s ago (SHA-256 Validated)', 'maxsafe' ),
-					esc_html( human_time_diff( strtotime( $maxsafe_latest_backup['created_at'] ), time() ) )
+					esc_html( human_time_diff( $maxsafe_backup_ts, time() ) )
 				);
 			} else {
 				esc_html_e( 'No verified backup archive on record', 'maxsafe' );

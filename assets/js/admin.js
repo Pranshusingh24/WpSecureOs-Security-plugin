@@ -185,7 +185,8 @@
 					self.showToast(cfg.strings.scan_complete || 'Scan complete');
 					setTimeout(function() { location.reload(); }, 1200);
 				} else {
-					self.appendTerminalLog('Scan error: ' + (res.data.message || 'Server error'), 'error');
+					var errMsg = (res.data && res.data.message) ? res.data.message : 'Server error';
+					self.appendTerminalLog('Scan error: ' + errMsg, 'error');
 					self.showToast(cfg.strings.action_failed || 'Failed', true);
 				}
 			}).fail(function() {
@@ -214,8 +215,9 @@
 					self.showToast(cfg.strings.backup_verified || 'Backup verified');
 					setTimeout(function() { location.reload(); }, 1500);
 				} else {
-					self.appendTerminalLog('Backup creation failed: ' + res.data.message, 'error');
-					self.showToast(res.data.message, true);
+					var errMsg = (res.data && res.data.message) ? res.data.message : (cfg.strings.action_failed || 'Failed');
+					self.appendTerminalLog('Backup creation failed: ' + errMsg, 'error');
+					self.showToast(errMsg, true);
 				}
 			}).fail(function() {
 				$btn.prop('disabled', false).html(orig);
@@ -236,6 +238,8 @@
 			$('#pipeline-results-box').hide();
 			$('#pipeline-actions-pre').show();
 			$('#pipeline-actions-post').hide();
+			$('#btn-approve-production').prop('disabled', false).show();
+			$('#pipeline-idempotency-key').val('');
 			$('#modal-safe-pipeline').fadeIn(150);
 		},
 
@@ -244,6 +248,7 @@
 			var type = $('#modal-pipeline-type').val();
 			var slug = $('#modal-pipeline-slug').text();
 			var ver  = $('#modal-pipeline-ver').text();
+			var origHtml = $btn.html();
 
 			$btn.prop('disabled', true).text('Running Pipeline Steps...');
 
@@ -251,12 +256,12 @@
 			$('#step-1').removeClass('active').addClass('completed');
 			$('#step-2').addClass('active');
 
-			setTimeout(function() {
+			var stepTimer1 = setTimeout(function() {
 				$('#step-2').removeClass('active').addClass('completed');
 				$('#step-3').addClass('active');
 			}, 600);
 
-			setTimeout(function() {
+			var stepTimer2 = setTimeout(function() {
 				$('#step-3').removeClass('active').addClass('completed');
 				$('#step-4').addClass('active');
 			}, 1200);
@@ -269,17 +274,18 @@
 				new_version: ver,
 				nonce: cfg.nonce
 			}, function(res) {
-				$btn.prop('disabled', false).text('Run Pipeline');
-				if (res.success && res.data.success) {
-					$('#step-4').removeClass('active').addClass('completed');
-					$('#step-5').addClass('active');
+				clearTimeout(stepTimer1);
+				clearTimeout(stepTimer2);
+				$btn.prop('disabled', false).html(origHtml);
 
+				if (res.success && res.data && res.data.success) {
+					$('#step-2, #step-3').removeClass('active').addClass('completed');
 					$('#pipeline-results-box').show();
 					$('#pipeline-actions-pre').hide();
 					$('#pipeline-actions-post').show();
 
-					$('#pipeline-idempotency-key').val(res.data.idempotency_key);
-					$('#pipeline-summary-text').text(res.data.message);
+					$('#pipeline-idempotency-key').val(res.data.idempotency_key || '');
+					$('#pipeline-summary-text').text(res.data.message || '');
 
 					var smoke = (res.data.test_results && res.data.test_results.smoke_tests) ? res.data.test_results.smoke_tests : {};
 					var loginOk = (200 === smoke.admin_login_status);
@@ -288,17 +294,34 @@
 					$('#pipe-smoke-php').text(smoke.no_php_fatals ? 'CLEAN (0 Errors)' : 'FATAL DETECTED');
 					$('#pipe-smoke-wc').text(loginOk ? 'AVAILABLE (200 OK)' : ('STATUS ' + (smoke.admin_login_status || 'CHECKED')));
 
-					self.showToast('Pre-update health & smoke tests complete. Ready for approval.');
+					if (res.data.can_approve) {
+						$('#step-4').removeClass('active').addClass('completed');
+						$('#step-5').addClass('active');
+						$('#btn-approve-production').prop('disabled', false).show();
+						self.showToast('Pre-update health & smoke tests complete. Ready for approval.');
+					} else {
+						$('#step-4').addClass('active').removeClass('completed');
+						$('#step-5').removeClass('active completed');
+						$('#btn-approve-production').prop('disabled', true).hide();
+						self.showToast(res.data.message || 'Pre-update checks failed. Production update blocked.', true);
+					}
 				} else {
-					$('#step-4').removeClass('active');
-					self.showToast(res.data ? res.data.message : 'Pipeline aborted.', true);
+					$('#step-2, #step-3, #step-4').removeClass('active');
+					var msg = (res.data && res.data.message) ? res.data.message : 'Pipeline aborted.';
+					self.showToast(msg, true);
 				}
+			}).fail(function() {
+				clearTimeout(stepTimer1);
+				clearTimeout(stepTimer2);
+				$btn.prop('disabled', false).html(origHtml);
+				self.showToast(cfg.strings.action_failed || 'Pipeline request failed.', true);
 			});
 		},
 
 		approveDeployment: function($btn) {
 			var self = this;
 			var key = $('#pipeline-idempotency-key').val();
+			var origHtml = $btn.html();
 			$btn.prop('disabled', true).text('Deploying to Production...');
 
 			$.post(cfg.ajax_url, {
@@ -307,18 +330,23 @@
 				idempotency_key: key,
 				nonce: cfg.nonce
 			}, function(res) {
-				$btn.prop('disabled', false).text('Approve & Deploy to Live');
-				if (res.success && res.data.success) {
+				$btn.prop('disabled', false).html(origHtml);
+				if (res.success && res.data && res.data.success) {
 					$('#step-5').removeClass('active').addClass('completed');
 					self.showToast('Production update deployed and verified!');
 					setTimeout(function() { location.reload(); }, 1500);
 				} else {
-					self.showToast(res.data.message || 'Production deployment failed.', true);
+					var msg = (res.data && res.data.message) ? res.data.message : 'Production deployment failed.';
+					self.showToast(msg, true);
 				}
+			}).fail(function() {
+				$btn.prop('disabled', false).html(origHtml);
+				self.showToast(cfg.strings.action_failed || 'Deployment request failed.', true);
 			});
 		},
 
 		openOverrideModal: function() {
+			var self = this;
 			var proceed = confirm(cfg.strings.confirm_override || 'Bypass safety gates?');
 			if (!proceed) return;
 
@@ -332,12 +360,15 @@
 					reason: reason,
 					nonce: cfg.nonce
 				}, function(res) {
-					if (res.success && res.data.success) {
+					if (res.success && res.data && res.data.success) {
 						alert('Emergency override deployment completed. Logged to audit trail.');
 						location.reload();
 					} else {
-						alert('Override failed: ' + (res.data.message || 'Unknown error'));
+						var msg = (res.data && res.data.message) ? res.data.message : 'Unknown error';
+						alert('Override failed: ' + msg);
 					}
+				}).fail(function() {
+					self.showToast(cfg.strings.action_failed || 'Override request failed.', true);
 				});
 			}
 		},
@@ -414,8 +445,11 @@
 					location.reload();
 				} else {
 					$btn.prop('disabled', false).removeClass('loading');
-					alert('Deactivation error: ' + (res.data ? res.data.message : 'Unknown error'));
+					alert('Deactivation error: ' + ((res.data && res.data.message) ? res.data.message : 'Unknown error'));
 				}
+			}).fail(function() {
+				$btn.prop('disabled', false).removeClass('loading');
+				self.showToast(cfg.strings.action_failed || 'Deactivation request failed.', true);
 			});
 		},
 
@@ -430,13 +464,16 @@
 				nonce: cfg.nonce
 			}, function(res) {
 				$btn.prop('disabled', false).removeClass('loading');
-				if (res.success && res.data.valid) {
+				if (res.success && res.data && res.data.valid) {
 					self.appendTerminalLog('License status refreshed: ACTIVE', 'success');
 					location.reload();
 				} else {
-					self.appendTerminalLog('License status: ' + (res.data ? res.data.status : 'checked'), 'warn');
+					self.appendTerminalLog('License status: ' + ((res.data && res.data.status) ? res.data.status : 'checked'), 'warn');
 					location.reload();
 				}
+			}).fail(function() {
+				$btn.prop('disabled', false).removeClass('loading');
+				self.showToast(cfg.strings.action_failed || 'License sync failed.', true);
 			});
 		}
 	};
