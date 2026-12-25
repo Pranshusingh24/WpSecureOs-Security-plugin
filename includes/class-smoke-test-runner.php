@@ -104,7 +104,7 @@ class Maxsafe_Smoke_Test_Runner {
 		$site_host   = wp_parse_url( home_url(), PHP_URL_HOST );
 
 		if ( $target_host && $site_host && 0 === strcasecmp( $target_host, $site_host ) ) {
-			return apply_filters( 'https_local_ssl_verify', false );
+			return (bool) apply_filters( 'maxsafe_local_ssl_verify', false, $url );
 		}
 
 		return true;

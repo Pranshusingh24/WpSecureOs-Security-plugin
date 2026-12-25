@@ -22,6 +22,8 @@ function maxsafe_uninstall() {
 	delete_transient( 'maxsafe_vuln_feed_cache' );
 	delete_transient( 'maxsafe_inventory_cache' );
 	delete_transient( 'maxsafe_system_health' );
+	delete_transient( 'maxsafe_integrity_snapshot' );
+	delete_transient( 'maxsafe_smoke_snapshot' );
 	delete_transient( 'wpsecureos_core_checksums' );
 	delete_transient( 'wpsecureos_vuln_feed_cache' );
 	delete_transient( 'wpsecureos_inventory_cache' );

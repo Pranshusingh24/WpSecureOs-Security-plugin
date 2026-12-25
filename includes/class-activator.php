@@ -139,7 +139,7 @@ class Maxsafe_Activator {
 		) {$charset_collate};";
 		dbDelta( $sql_backups );
 
-		update_option( 'maxsafe_db_version', defined( 'MAXSAFE_VERSION' ) ? MAXSAFE_VERSION : '1.2.2' );
+		update_option( 'maxsafe_db_version', defined( 'MAXSAFE_VERSION' ) ? MAXSAFE_VERSION : '1.2.3' );
 	}
 
 	/**

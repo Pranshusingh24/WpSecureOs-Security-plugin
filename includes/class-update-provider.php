@@ -32,8 +32,9 @@ class Maxsafe_Update_Provider {
 		$last_backup = MaxSafe_Backup_Adapter::get_latest_verified_backup();
 		$backup_hours = null;
 		if ( $last_backup ) {
-			$backup_time = strtotime( $last_backup['created_at'] );
-			$backup_hours = round( ( time() - $backup_time ) / 3600 );
+			$backup_dt    = date_create_immutable_from_format( 'Y-m-d H:i:s', $last_backup['created_at'], wp_timezone() );
+			$backup_time  = $backup_dt ? $backup_dt->getTimestamp() : strtotime( $last_backup['created_at'] );
+			$backup_hours = max( 0, (int) round( ( time() - $backup_time ) / 3600 ) );
 		}
 
 		// Retrieve vulnerability intelligence context

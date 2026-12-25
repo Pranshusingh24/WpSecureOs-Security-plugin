@@ -331,7 +331,7 @@ class Maxsafe_Plugin {
 		}
 
 		// Disable output buffering
-		if ( ob_get_level() ) {
+		while ( ob_get_level() > 0 ) {
 			ob_end_clean();
 		}
 
@@ -356,8 +356,13 @@ class Maxsafe_Plugin {
 			wp_die( esc_html__( 'Filesystem is unavailable to read the backup archive.', 'maxsafe' ), 500 );
 		}
 
+		$contents = $wp_filesystem->get_contents( $real_path );
+		if ( false === $contents ) {
+			wp_die( esc_html__( 'Unable to read backup archive from disk.', 'maxsafe' ), 500 );
+		}
+
 		// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-		echo $wp_filesystem->get_contents( $real_path );
+		echo $contents;
 		exit;
 	}
 }

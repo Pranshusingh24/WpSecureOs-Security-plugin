@@ -49,21 +49,42 @@ class Maxsafe_Integrity_Monitor {
 			'is_clean'          => ( 'clean' === $core_check['status'] && empty( $upload_check['suspicious_files'] ) ),
 		);
 
-		// Record in custom integrity table
+		// Refresh custom integrity table so results always reflect the latest scan without duplicates.
 		global $wpdb;
 		$table_integrity = $wpdb->prefix . 'maxsafe_integrity';
+		$checked_at      = current_time( 'mysql' );
+		$wp_ver          = get_bloginfo( 'version' );
+
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+		$wpdb->query( $wpdb->prepare( 'DELETE FROM %i', $table_integrity ) );
 
 		foreach ( $core_check['modified'] as $m_file ) {
 			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-			$wpdb->replace(
-				$wpdb->prefix . 'maxsafe_integrity',
+			$wpdb->insert(
+				$table_integrity,
 				array(
 					'file_path_relative' => sanitize_text_field( $m_file ),
 					'hash_algorithm'     => 'md5',
 					'hash_value'         => 'MODIFIED',
-					'baseline_version'   => get_bloginfo( 'version' ),
+					'baseline_version'   => $wp_ver,
 					'status'             => 'modified',
-					'checked_at'         => current_time( 'mysql' ),
+					'checked_at'         => $checked_at,
+				),
+				array( '%s', '%s', '%s', '%s', '%s', '%s' )
+			);
+		}
+
+		foreach ( $core_check['missing'] as $missing_file ) {
+			// phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
+			$wpdb->insert(
+				$table_integrity,
+				array(
+					'file_path_relative' => sanitize_text_field( $missing_file ),
+					'hash_algorithm'     => 'md5',
+					'hash_value'         => 'MISSING',
+					'baseline_version'   => $wp_ver,
+					'status'             => 'missing',
+					'checked_at'         => $checked_at,
 				),
 				array( '%s', '%s', '%s', '%s', '%s', '%s' )
 			);

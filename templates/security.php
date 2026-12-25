@@ -218,3 +218,38 @@ $maxsafe_php_runtime     = MaxSafe_Php_Advisor::analyze_current_runtime();
 		</table>
 	</div>
 </div>
+
+<!-- 5. PHP Runtime Lifecycle & Hosting Provider Upgrade Guidance -->
+<div class="maxsafe-panel" id="php-lifecycle">
+	<div class="maxsafe-panel-header">
+		<div>
+			<h2 class="maxsafe-panel-title">
+				<span class="dashicons dashicons-performance"></span>
+				<?php esc_html_e( 'PHP Runtime Lifecycle & Hosting Upgrade Runbooks', 'maxsafe' ); ?>
+			</h2>
+			<p style="margin:4px 0 0 0; font-size:13px; color:#64748b;">
+				<?php echo esc_html( $maxsafe_php_runtime['description'] ); ?>
+			</p>
+		</div>
+		<span class="safe-badge <?php echo ( 'EOL' === $maxsafe_php_runtime['status'] ) ? 'badge-critical' : ( ( 'security_only' === $maxsafe_php_runtime['status'] ) ? 'badge-medium' : 'badge-clean' ); ?>">
+			PHP <?php echo esc_html( $maxsafe_php_runtime['current_version'] ); ?> &mdash; <?php echo esc_html( $maxsafe_php_runtime['label'] ); ?>
+		</span>
+	</div>
+
+	<?php if ( ! empty( $maxsafe_php_runtime['hosting_guides'] ) && is_array( $maxsafe_php_runtime['hosting_guides'] ) ) : ?>
+		<div class="maxsafe-equal-cols">
+			<?php foreach ( $maxsafe_php_runtime['hosting_guides'] as $maxsafe_guide ) : ?>
+				<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:16px;">
+					<h4 style="margin:0 0 8px 0; font-size:14px; font-weight:700; color:#0f172a;">
+						<?php echo esc_html( $maxsafe_guide['name'] ); ?>
+					</h4>
+					<ol style="margin:0; padding-left:18px; font-size:12px; color:#334155; line-height:1.6;">
+						<?php foreach ( $maxsafe_guide['steps'] as $maxsafe_step ) : ?>
+							<li><?php echo esc_html( $maxsafe_step ); ?></li>
+						<?php endforeach; ?>
+					</ol>
+				</div>
+			<?php endforeach; ?>
+		</div>
+	<?php endif; ?>
+</div>

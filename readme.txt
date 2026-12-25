@@ -2,9 +2,9 @@
 Contributors: pranshusingh73baghel
 Tags: security, safe updates, updates, backup, vulnerability scanner
 Requires at least: 6.2
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 1.2.2
+Stable tag: 1.2.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -84,6 +84,19 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 
 == Changelog ==
 
+= 1.2.3 =
+* Plugin Check Compliance & Full-Plugin Audit Fixes:
+  * Set WordPress compatibility to `Tested up to: 7.2`, suppressed read-only `SHOW CREATE TABLE` schema sniff for SQL backup export, and prefixed local loopback SSL filter as `maxsafe_local_ssl_verify`.
+  * Fixed Safe Update Pipeline modal so failed pre-update smoke checks block approval button instead of appearing ready for deployment, added AJAX failure handlers, cleared animation timers, and preserved button icons.
+  * Fixed `disk_free_space()` returning `false` on restricted hosts (previously treated as `< 50MB`, aborting all pipelines and showing `0 MB Free`).
+  * Hardened `Core_Upgrader` / `Plugin_Upgrader` / `Theme_Upgrader` output buffering with `try/finally`, validated job payloads, guarded core offer version comparisons, and persisted post-deploy `result_json`.
+  * Deduplicated `maxsafe_integrity` rows on each scan and recorded both `modified` and `missing` core files.
+  * Added the `#php-lifecycle` PHP Runtime Lifecycle & Hosting Upgrade Runbooks panel on the Security & Integrity screen.
+  * Updated Health & Smoke Tests descriptions to reflect actual REST API HTTP codes and PHP error log status.
+  * Handled empty site names and SQL VIEWs cleanly during database backup archive generation.
+  * Cleared all output buffer levels and checked read errors during backup ZIP downloads; added deactivation/uninstall cleanup for snapshot transients.
+  * Fixed backup age timezone calculation (`wp_timezone()`), clamped event logger pagination bounds, and sanitized failed-login username metadata.
+
 = 1.2.2 =
 * Security, Compliance & Packaging Hardening:
   * Removed remaining legacy UI CSS/JS/HTML class references while preserving database and option migration fallbacks.
@@ -141,6 +154,9 @@ Plugin screenshots are stored in the WordPress.org Subversion `/assets/` directo
 * Modern dark telemetry console and interactive pipeline runner.
 
 == Upgrade Notice ==
+
+= 1.2.3 =
+Bug-fix, Plugin Check compliance (WordPress 7.2), and full-plugin audit release: fixes pipeline failure gating, restricted `disk_free_space()` handling, integrity table deduplication, PHP lifecycle runbook display, backup SQL view export, and backup age timezone accuracy. Recommended for all installations.
 
 = 1.2.2 =
 Security, performance, and WordPress.org compliance update: hardened backup archives and retention enforcement, eliminated unnecessary admin DB writes, updated REST validation, and cleaned legacy UI classes. Recommended for all installations.
