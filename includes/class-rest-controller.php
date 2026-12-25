@@ -192,7 +192,7 @@ class Maxsafe_Rest_Controller {
 				array(
 					'methods'             => WP_REST_Server::READABLE,
 					'callback'            => array( __CLASS__, 'get_license' ),
-					'permission_callback' => array( __CLASS__, 'check_view_permission' ),
+					'permission_callback' => array( __CLASS__, 'check_manage_settings_permission' ),
 				)
 			);
 
